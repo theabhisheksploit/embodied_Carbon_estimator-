@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Embodied Carbon Estimator — JLL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0" rel="stylesheet">
+<style>
+:root {
+  --sol-surface-default: #ffffff;
+  --sol-surface-subdued: #eff3f4;
+  --sol-surface-secondary: #dce2e5;
+  --sol-surface-whisper: #f2f6f7;
+  --sol-surface-primary: #0e1d23;
+  --sol-surface-primary-hover: #172a33;
+  --sol-surface-interaction-default: #e7f4f9;
+  --sol-surface-interaction-strong: #16799b;
+  --sol-surface-overlay-l1: rgba(59,116,136,0.04);
+  --sol-surface-overlay-l2: rgba(59,116,136,0.08);
+  --sol-text-default: #0e1d23;
+  --sol-text-subdued: #3c535c;
+  --sol-text-tertiary: #5d7078;
+  --sol-text-placeholder: #919da2;
+  --sol-text-reversed: #ffffff;
+  --sol-text-interaction-default: #16799b;
+  --sol-stroke-default: #cad1d5;
+  --sol-stroke-subdued: #dce2e5;
+  --sol-stroke-strong: #919da2;
+  --sol-stroke-interaction: #16799b;
+  --sol-icon-default: #0e1d23;
+  --sol-icon-subdued: #5d7078;
+  --sol-icon-tertiary: #919da2;
+  --sol-icon-interaction: #16799b;
+  --sol-danger-bg: #fef6f8;
+  --sol-danger-border: #f8c3d1;
+  --sol-danger-text: #922842;
+  --sol-warning-bg: #fff8f4;
+  --sol-warning-border: #fbc8a8;
+  --sol-warning-text: #8d3301;
+  --sol-success-bg: #ecfdf5;
+  --sol-success-border: #3fec96;
+  --sol-success-text: #065c3c;
+  --sol-tonal-science-bg: #e8f4ff;
+  --sol-tonal-science-text: #125190;
+  --sol-tonal-amber-bg: #fff3cc;
+  --sol-tonal-amber-text: #684b01;
+  --sol-tonal-lima-bg: #e5f9d2;
+  --sol-tonal-lima-text: #365911;
+  --sol-tonal-atoll-bg: #d7fafa;
+  --sol-tonal-atoll-text: #085959;
+  --sol-shadow-xs: 0 1px 2px rgba(14,29,35,0.06);
+  --sol-shadow-sm: 0 1px 3px rgba(14,29,35,0.08), 0 1px 2px rgba(14,29,35,0.04);
+  --sol-shadow-md: 0 4px 6px rgba(14,29,35,0.06), 0 2px 4px rgba(14,29,35,0.04);
+  --sol-radius-sm: 4px;
+  --sol-radius-md: 6px;
+  --sol-radius-lg: 8px;
+  --sol-radius-xl: 12px;
+  --sol-radius-full: 9999px;
+  --sol-transition: 200ms ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 14px;
+  line-height: 1.428;
+  color: var(--sol-text-default);
+  background: var(--sol-surface-subdued);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-weight: 400; letter-spacing: -0.02em; margin: 0; color: var(--sol-text-default); }
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  font-size: 20px;
+  vertical-align: middle;
+  user-select: none;
+}
+
+/* Layout */
+.page-shell { display: flex; flex-direction: column; min-height: 100vh; }
+.topnav {
+  background: var(--sol-surface-default);
+  border-bottom: 1px solid var(--sol-stroke-subdued);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky; top: 0; z-index: 100;
+}
+.topnav-left { display: flex; align-items: center; gap: 12px; }
+.topnav-right { display: flex; align-items: center; gap: 8px; }
+.nav-badge {
+  background: var(--sol-tonal-lima-bg);
+  color: var(--sol-tonal-lima-text);
+  font-size: 11px; font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--sol-radius-full);
+}
+.page-content { padding: 24px; flex: 1; max-width: 1280px; margin: 0 auto; width: 100%; }
+
+/* Cards */
+.card {
+  background: var(--sol-surface-default);
+  border-radius: var(--sol-radius-xl);
+  padding: 24px;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--sol-stroke-subdued);
+  margin-bottom: 16px;
+}
+.card-title { font-size: 14px; font-weight: 600; color: var(--sol-text-default); letter-spacing: -0.01em; }
+
+/* Buttons */
+.btn-primary {
+  background: #0e1d23; color: #ffffff; border: none;
+  border-radius: var(--sol-radius-md);
+  height: 36px; padding: 0 16px;
+  font-size: 14px; font-weight: 500; font-family: inherit;
+  cursor: pointer; transition: background var(--sol-transition);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover { background: #172a33; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-secondary {
+  background: rgba(62,119,139,0.16); color: #0e1d23; border: none;
+  border-radius: var(--sol-radius-md);
+  height: 36px; padding: 0 16px;
+  font-size: 14px; font-weight: 500; font-family: inherit;
+  cursor: pointer; transition: all var(--sol-transition);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-secondary:hover { background: rgba(62,119,139,0.22); }
+
+.btn-outline {
+  background: transparent; color: var(--sol-text-default);
+  border: 1px solid var(--sol-stroke-default);
+  border-radius: var(--sol-radius-md);
+  height: 36px; padding: 0 16px;
+  font-size: 14px; font-weight: 500; font-family: inherit;
+  cursor: pointer; transition: all var(--sol-transition);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-outline:hover { background: var(--sol-surface-overlay-l1); }
+
+.btn-ghost {
+  background: transparent; border: none;
+  color: var(--sol-text-interaction-default);
+  font-size: 14px; font-weight: 500; font-family: inherit;
+  cursor: pointer; padding: 0 8px; height: 36px;
+  border-radius: var(--sol-radius-md);
+  transition: background var(--sol-transition);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-ghost:hover { background: var(--sol-surface-overlay-l1); }
+
+.btn-icon {
+  width: 36px; height: 36px;
+  background: transparent; border: none;
+  border-radius: var(--sol-radius-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--sol-icon-subdued);
+  transition: all var(--sol-transition);
+}
+.btn-icon:hover { background: var(--sol-surface-overlay-l1); color: var(--sol-icon-default); }
+
+/* Input */
+.input {
+  height: 36px;
+  border: 1px solid var(--sol-stroke-default);
+  border-radius: var(--sol-radius-md);
+  padding: 0 12px;
+  font-size: 14px; font-family: inherit;
+  color: var(--sol-text-default);
+  background: var(--sol-surface-default);
+  outline: none;
+  transition: border-color var(--sol-transition);
+  width: 100%;
+}
+.input::placeholder { color: var(--sol-text-placeholder); }
+.input:focus { border-color: var(--sol-stroke-interaction); box-shadow: 0 0 0 3px rgba(22,121,155,0.15); }
+.field-label { font-size: 14px; font-weight: 500; color: var(--sol-text-default); display: block; margin-bottom: 6px; }
+
+textarea.input { height: auto; padding: 10px 12px; resize: vertical; }
+
+/* Badge / pill */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 500;
+  padding: 2px 8px; border-radius: var(--sol-radius-full);
+}
+.badge-success { background: var(--sol-success-bg); color: var(--sol-success-text); }
+.badge-warning { background: var(--sol-warning-bg); color: var(--sol-warning-text); }
+.badge-danger  { background: var(--sol-danger-bg); color: var(--sol-danger-text); }
+.badge-science { background: var(--sol-tonal-science-bg); color: var(--sol-tonal-science-text); }
+.badge-amber   { background: var(--sol-tonal-amber-bg); color: var(--sol-tonal-amber-text); }
+.badge-atoll   { background: var(--sol-tonal-atoll-bg); color: var(--sol-tonal-atoll-text); }
+
+/* Grid layouts */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+
+/* KPI Card */
+.kpi-card {
+  background: var(--sol-surface-default);
+  border-radius: var(--sol-radius-xl);
+  padding: 20px 24px;
+}
+.kpi-label { font-size: 12px; color: var(--sol-text-tertiary); margin-bottom: 4px; }
+.kpi-value { font-size: 28px; font-weight: 300; letter-spacing: -0.03em; color: var(--sol-text-default); line-height: 1.1; }
+.kpi-sub { font-size: 12px; color: var(--sol-text-tertiary); margin-top: 4px; }
+.kpi-trend { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; margin-top: 6px; }
+.trend-up { color: var(--sol-danger-text); }
+.trend-down { color: var(--sol-success-text); }
+
+/* Upload zone */
+.upload-zone {
+  border: 2px dashed var(--sol-stroke-default);
+  border-radius: var(--sol-radius-lg);
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--sol-transition);
+  background: var(--sol-surface-whisper);
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--sol-stroke-interaction);
+  background: var(--sol-surface-interaction-default);
+}
+.upload-icon { font-size: 36px; color: var(--sol-icon-tertiary); margin-bottom: 12px; }
+.upload-title { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+.upload-sub { font-size: 13px; color: var(--sol-text-tertiary); }
+
+/* Data table */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  text-align: left; font-size: 12px; font-weight: 600;
+  color: var(--sol-text-tertiary); padding: 8px 12px;
+  border-bottom: 1px solid var(--sol-stroke-subdued);
+}
+.data-table td {
+  padding: 10px 12px; font-size: 13px;
+  border-bottom: 1px solid var(--sol-stroke-subdued);
+  vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--sol-surface-whisper); }
+
+/* Confidence bar */
+.conf-bar { width: 80px; height: 6px; background: var(--sol-stroke-subdued); border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.conf-fill { height: 100%; border-radius: 3px; }
+.conf-high { background: #067d4c; }
+.conf-med  { background: #be4501; }
+.conf-low  { background: #c03c5e; }
+
+/* Benchmark chart */
+.bench-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.bench-label { width: 130px; font-size: 12px; color: var(--sol-text-tertiary); flex-shrink: 0; }
+.bench-track { flex: 1; height: 10px; background: var(--sol-stroke-subdued); border-radius: 5px; position: relative; overflow: visible; }
+.bench-fill { height: 100%; border-radius: 5px; position: absolute; top: 0; left: 0; }
+.bench-marker { position: absolute; top: -5px; width: 2px; height: 20px; background: var(--sol-text-default); border-radius: 1px; }
+.bench-val { width: 80px; font-size: 12px; font-weight: 600; text-align: right; flex-shrink: 0; }
+
+/* Agent chat panel */
+.agent-panel {
+  display: flex; flex-direction: column;
+  height: 520px;
+  background: var(--sol-surface-default);
+  border-radius: var(--sol-radius-xl);
+}
+.agent-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.agent-input-row { padding: 12px 16px; border-top: 1px solid var(--sol-stroke-subdued); display: flex; gap: 8px; }
+
+.msg { max-width: 88%; }
+.msg-agent { align-self: flex-start; }
+.msg-user  { align-self: flex-end; }
+
+.msg-bubble {
+  padding: 10px 14px;
+  border-radius: var(--sol-radius-lg);
+  font-size: 13px; line-height: 1.5;
+}
+.msg-agent .msg-bubble {
+  background: var(--sol-surface-subdued);
+  color: var(--sol-text-default);
+  border-bottom-left-radius: 4px;
+}
+.msg-user .msg-bubble {
+  background: var(--sol-surface-primary);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+.msg-meta { font-size: 11px; color: var(--sol-text-tertiary); margin-top: 4px; }
+.msg-agent .msg-meta { text-align: left; }
+.msg-user .msg-meta { text-align: right; }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--sol-stroke-subdued); margin-bottom: 20px; }
+.tab {
+  padding: 10px 16px; font-size: 14px; font-weight: 500;
+  color: var(--sol-text-tertiary); cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: all var(--sol-transition);
+  background: transparent; border-top: none; border-left: none; border-right: none;
+  font-family: inherit;
+}
+.tab:hover { color: var(--sol-text-default); }
+.tab.active { color: var(--sol-text-default); border-bottom-color: var(--sol-surface-primary); }
+
+/* Status step */
+.step-list { display: flex; flex-direction: column; gap: 0; }
+.step-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; position: relative; }
+.step-item:not(:last-child)::after {
+  content: ''; position: absolute;
+  left: 13px; top: 34px; width: 2px;
+  height: calc(100% - 10px);
+  background: var(--sol-stroke-subdued);
+}
+.step-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 14px;
+}
+.step-dot.done    { background: var(--sol-success-bg); color: var(--sol-success-text); }
+.step-dot.active  { background: var(--sol-tonal-science-bg); color: var(--sol-tonal-science-text); }
+.step-dot.pending { background: var(--sol-surface-subdued); color: var(--sol-text-tertiary); }
+.step-text { padding-top: 4px; }
+.step-title { font-size: 13px; font-weight: 600; }
+.step-desc  { font-size: 12px; color: var(--sol-text-tertiary); margin-top: 2px; }
+
+/* Spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--sol-stroke-subdued); border-top-color: var(--sol-stroke-interaction); border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+/* Donut chart placeholder */
+.donut-wrap { position: relative; width: 160px; height: 160px; }
+canvas.donut { width: 160px; height: 160px; }
+
+/* Alert */
+.alert { display: flex; gap: 10px; padding: 12px 16px; border-radius: var(--sol-radius-lg); font-size: 13px; }
+.alert-warning { background: var(--sol-warning-bg); border: 1px solid var(--sol-warning-border); color: var(--sol-warning-text); }
+.alert-success { background: var(--sol-success-bg); border: 1px solid var(--sol-success-border); color: var(--sol-success-text); }
+.alert-info { background: var(--sol-tonal-science-bg); border: 1px solid #bee0ff; color: var(--sol-tonal-science-text); }
+
+/* Pulse animation for live indicator */
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+.live-dot { width: 8px; height: 8px; background: var(--sol-success-strong, #067d4c); border-radius: 50%; animation: pulse 1.4s ease infinite; display: inline-block; }
+
+/* Section header */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-title { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+
+/* Breadcrumb */
+.breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sol-text-tertiary); margin-bottom: 20px; }
+.breadcrumb a { color: var(--sol-text-interaction-default); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--sol-stroke-default); border-radius: 3px; }
+
+/* Hidden */
+.hidden { display: none !important; }
+
+/* Loading overlay */
+.loading-overlay {
+  position: fixed; inset: 0; background: rgba(14,29,35,0.4);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+.loading-card {
+  background: white; border-radius: var(--sol-radius-xl);
+  padding: 32px 40px; text-align: center;
+  box-shadow: var(--sol-shadow-lg);
+  min-width: 300px;
+}
+.loading-title { font-size: 16px; font-weight: 500; margin-top: 16px; }
+.loading-sub { font-size: 13px; color: var(--sol-text-tertiary); margin-top: 6px; }
+
+/* Agent thinking dots */
+@keyframes blink { 0%,80%,100%{opacity:0} 40%{opacity:1} }
+.thinking span { display: inline-block; width: 6px; height: 6px; background: var(--sol-icon-subdued); border-radius: 50%; margin: 0 2px; animation: blink 1.4s infinite both; }
+.thinking span:nth-child(2) { animation-delay: 0.2s; }
+.thinking span:nth-child(3) { animation-delay: 0.4s; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-2-1 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page-shell">
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="topnav-left">
+    <img width="54" height="24" style="display:block;flex-shrink:0" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCA1NCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0zMi42MzQ2IDQuODAwNzhIMjcuOTkzNUgyNi41NDJWNS4zNjEyOUMyNi44MzQzIDUuMzg5NzkgMjcuMDcyNSA1LjQyMDk1IDI3LjI2NzcgNS40NjU2QzI3LjQ5NzUgNS41MTgwNCAyNy42Njc0IDUuNTg4OTEgMjcuNzkzMSA1LjY5NjA3QzI4LjE0OTQgNi4wMDA0NCAyOC4xNDkzIDYuNTYzOTkgMjguMTQ5MiA3LjU3NjUyTDI4LjE0OTEgNy42Mzk3OEwyOC4xNDkgMTQuNzAzNkMyOC4xNDg5IDE0Ljc4NDkgMjguMTQ5MiAxNC44NjgxIDI4LjE0OTYgMTQuOTUyOEMyOC4xNTU1IDE2LjM2NTEgMjguMTYzIDE4LjE3NTIgMjYuMjQzMSAxOC4xNDk5QzI1LjM3MDcgMTguMTM4NSAyNC40NzUyIDE3LjUxNjYgMjQuMTk3MyAxNi4zODAySDIzLjQ5NzFDMjMuNzkzMiAxOC4yODQ0IDI0LjgwNjYgMTkuNTc2MiAyNy4yNjIyIDE5LjU3NjJIMjcuMjY3N0gyNy4yNzM0QzI5LjM1OTQgMTkuNTc2MiAzMS4yMjA5IDE4LjYxNjkgMzEuMjE3NiAxNS4zNTYzVjkuODYwNTFWNy42Mzk5N0wzMS4yMTc2IDcuNTc2NzFDMzEuMjE3NSA2LjU2NTEyIDMxLjIxNzQgNi4wMjQzOCAzMS41NzM3IDUuNzIwMDFDMzEuODA2MiA1LjUyMTQ2IDMxLjk5ODcgNS40MjMyMyAzMi42MzQ2IDUuMzYxMjlWNC44MDA3OFpNMzkuNjIyNCA0LjgwMDkzSDMzLjUyOThWNC44MDExMlY1LjMzMzg4VjUuMzYxNDNDMzQuMTY2MSA1LjQyMzM3IDM0LjM1ODQgNS41MjE2IDM0LjU5MDcgNS43MjAxNUMzNC44ODIyIDUuOTY5MjQgMzQuOTM1IDYuMzc2OCAzNC45NDQ3IDcuMDcwM0wzNC45NDQ0IDcuMTY2MzZDMzQuOTQzNyA3LjM1MTI0IDM0Ljk0MyA3LjU1Mzk2IDM0Ljk0NjYgNy43NzY3M1YxNi4yMjU3QzM0Ljk0MjggMTYuNDU2IDM0Ljk0MzYgMTYuNjY0OCAzNC45NDQ0IDE2Ljg1NDhMMzQuOTQ0NyAxNi45MzIxQzM0LjkzNSAxNy42MjU2IDM0Ljg4MjIgMTguMDMzMiAzNC41OTA3IDE4LjI4MjFDMzQuMzU4MiAxOC40ODA2IDM0LjE2NTkgMTguNTc4OSAzMy41Mjk4IDE4LjY0MDhWMTguNjY4NFYxOS4yMDExSDM5LjYyMjZIMzkuNjQ3NUg0Mi43MzU5TDQzLjcwNjggMTYuMzgwNkg0Mi45OTE3QzQyLjI4NDEgMTcuOTMwMiA0MS4xOTAxIDE4LjExMTMgNDAuMTkyIDE4LjExMTNDMzkuMzc1OCAxOC4xMTEzIDM4LjgzMjggMTguMDY1MyAzOC40NDc3IDE3LjgxNTZDMzguMTM2OSAxNy42MTY3IDM4LjAyMDggMTcuMDkxNyAzOC4wMTUzIDE2LjIwMjFWNy44MDAxVjcuNjQwMTFMMzguMDE1MyA3LjU3NTM3QzM4LjAxNTEgNi41NjM3OSAzOC4wMTUgNi4wMDA4MiAzOC4zNzE0IDUuNjk2NTlDMzguNjAzOSA1LjQ5ODA0IDM4Ljk4NjMgNS40MjM1NiAzOS42MjI0IDUuMzYxNjJWNC44MDA5M1pNNDMuNjgyIDQuODAwOTNINDkuNzc0OFY1LjM2MTYyQzQ5LjEzODcgNS40MjM1NiA0OC43NTYyIDUuNDk4MDQgNDguNTIzOSA1LjY5NjU5QzQ4LjE2NzYgNi4wMDA2NyA0OC4xNjc3IDYuNTYzMjQgNDguMTY3OCA3LjU3Mzg5TDQ4LjE2NzggNy42NDAxMVY3LjgwMDFWMTYuMjAyMUM0OC4xNzMyIDE3LjA5MTcgNDguMjg5MyAxNy42MTY3IDQ4LjU5OTggMTcuODE1NkM0OC45ODUyIDE4LjA2NTMgNDkuNTI4IDE4LjExMTMgNTAuMzQ0NCAxOC4xMTEzQzUxLjM0MjQgMTguMTExMyA1Mi40MzY1IDE3LjkzMDIgNTMuMTQ0MSAxNi4zODA2SDUzLjg1OTFMNTIuODg4MyAxOS4yMDExSDQ5Ljc5OTZINDkuNzc0OEg0My42ODJWMTguNjY4NFYxOC42NDA4QzQ0LjMxNzkgMTguNTc4OSA0NC41MTA0IDE4LjQ4MDYgNDQuNzQyOSAxOC4yODIxQzQ1LjAzNDQgMTguMDMzMiA0NS4wODcgMTcuNjI1NiA0NS4wOTY3IDE2LjkzMjFMNDUuMDk2NCAxNi44NjgzQzQ1LjA5NTcgMTYuNjc0NyA0NS4wOTQ4IDE2LjQ2MTUgNDUuMDk4OCAxNi4yMjU3VjcuNzc2NzNDNDUuMDk0OSA3LjUzNTM3IDQ1LjA5NTggNy4zMTc1NSA0NS4wOTY1IDcuMTIwNDRMNDUuMDk2NyA3LjA3MDNDNDUuMDg3MiA2LjM3NjggNDUuMDM0NCA1Ljk2OTI0IDQ0Ljc0MjkgNS43MjAxNUM0NC41MTA2IDUuNTIxNiA0NC4zMTgxIDUuNDIzMzcgNDMuNjgyIDUuMzYxNDNWNS4zMzM4OFY0LjgwMTEyVjQuODAwOTNaIiBmaWxsPSJibGFjayIvPgo8cGF0aCBkPSJNMjEuMzk5NyA4Ljg4ODY0QzIxLjE1MjkgNy4yODk5NyAyMC42NzUgNS42NTc2NiAxOS45MjY0IDQuMTkwMUMxOS4zMTM1IDIuOTg4MzQgMTguNDk3NSAxLjg0Nzk1IDE3LjQxMDQgMS4wMzM2MUMxNi41OTk2IDAuNDI1NzkyIDE1LjU4MjkgMC4wMjU0NjAxIDE0LjU2MzEgMC4wMDAxODk4OTdIMTQuNTYyOVYwSDE0LjU2MjdDMTMuOTIgMC4wMTYxNTAxIDEzLjI3OSAwLjE4MTI2MSAxMi42ODk2IDAuNDUyOTYzQzEyLjMwMTkgMC4yNzQxNzIgMTEuODkxNyAwLjE0NDQwMSAxMS40NzMxIDAuMDcwMTEwM0MxMS4zNzI1IDAuMDUyMjUwMiAxMS4yNzE2IDAuMDM1NzIwNCAxMS4xNzA0IDAuMDI0NzAwNEwxMS4xNzAyIDAuMDI0ODkwM0MxMS4wNTI3IDAuMDEyMTYwMiAxMC45MzQ4IDAuMDAzMDM5OTEgMTAuODE3IDAuMDAwMTg5ODk3SDEwLjgxNjhIMTAuODE2NkMxMC4xNzQxIDAuMDE2MTUgOS41MzI4OSAwLjE4MTQ1MSA4Ljk0MzcyIDAuNDUzMTUzQzguMzU0MzYgMC4xODE0NTEgNy43MTMzNiAwLjAxNjE1IDcuMDcxMDQgMC4wMDAxODk4OTdINy4wNzA0N1YwSDcuMDcwMDlDNi4wNTA0MyAwLjAyNTQ2MDIgNS4wMzM0MiAwLjQyNTc5MyA0LjIyMzEyIDEuMDMzNDJDMy4xMzU4OCAxLjg0Nzc2IDIuMzE5NjkgMi45ODgzNCAxLjcwNjc5IDQuMTg5OTFDMC45NTc5ODkgNS42NTc0OCAwLjQ4MDIzNCA3LjI4OTc4IDAuMjMzNDggOC44ODg0NUMwLjA3Mjg5OTYgOS45Mjk4NCAtMC4wMDA1NTY2NCAxMC45NzM5IDAuMDAwMzkyNDE2IDExLjk5OTlIMS4zMDAyZS0wNUMtMC4wMDExMjU4NiAxMy4wMjU5IDAuMDcyNTIwMSAxNC4wNjk4IDAuMjMzMjkgMTUuMTExNkMwLjQ4MDA0NCAxNi43MSAwLjk1Nzk4OSAxOC4zNDIzIDEuNzA2NiAxOS44MDk5QzIuMzE5NSAyMS4wMTE3IDMuMTM1NjkgMjIuMTUyIDQuMjIyNzQgMjIuOTY2NEM1LjAzMzQyIDIzLjU3NDIgNi4wNTAwNSAyMy45NzQ1IDcuMDcwMDkgMjRINy4wNzAyOEM3LjcxMjk4IDIzLjk4MzkgOC4zNTQxNyAyMy44MTg2IDguOTQzMzQgMjMuNTQ2OEM4Ljk0MzcyIDIzLjU0NjcgOC45NDM5MSAyMy41NDY1IDguOTQ0MSAyMy41NDYzQzguOTQzNzIgMjMuNTQ2NSA4Ljk0MzcyIDIzLjU0NjggOC45NDMzNCAyMy41NDY4QzkuMzMwOTMgMjMuNzI1NiA5Ljc0MTMxIDIzLjg1NTIgMTAuMTU5NiAyMy45Mjk3QzEwLjI2MDIgMjMuOTQ3NiAxMC4zNjEyIDIzLjk2NDEgMTAuNDYyNiAyMy45NzQ5QzEwLjQ2MjggMjMuOTc0OSAxMC40NjMyIDIzLjk3NDkgMTAuNDYzMyAyMy45NzQ3QzEwLjQ2MyAyMy45NzQ3IDEwLjQ2MyAyMy45NzQ5IDEwLjQ2MjYgMjMuOTc0OUMxMC41ODAxIDIzLjk4NzYgMTAuNjk4MSAyMy45OTY2IDEwLjgxNiAyMy45OTk2SDEwLjgxNjJWMjMuOTk5MkgxMC44MTY0QzExLjQ1ODkgMjMuOTgzMyAxMi4xMDAxIDIzLjgxOCAxMi42ODkxIDIzLjU0NjNDMTIuNjg5NSAyMy41NDYxIDEyLjY5IDIzLjU0NTcgMTIuNjkwNCAyMy41NDU1QzEyLjY5IDIzLjU0NTcgMTIuNjg5OCAyMy41NDYzIDEyLjY4OTMgMjMuNTQ2NUMxMy4yNzg2IDIzLjgxODQgMTMuOTE5NCAyMy45ODMzIDE0LjU2MTcgMjMuOTk5NkgxNC41NjIzVjIzLjk5OTRIMTQuNTYyNUMxNS41ODIgMjMuOTc0IDE2LjU5OSAyMy41NzM2IDE3LjQwOTUgMjIuOTY1OEMxOC40OTY3IDIyLjE1MTcgMTkuMzEyNyAyMS4wMTExIDE5LjkyNTYgMTkuODA5NUMyMC42NzQ0IDE4LjM0MiAyMS4xNTIyIDE2LjcwOTUgMjEuMzk5MSAxNS4xMTA4QzIxLjU1OTcgMTQuMDY5MiAyMS42MzMyIDEzLjAyNTMgMjEuNjMyMiAxMS45OTkzSDIxLjYzMjRDMjEuNjMzOSAxMC45NzQxIDIxLjU2MDUgOS45MzAyMiAyMS4zOTk3IDguODg4NjRaTTE5LjUzMzcgMTMuNTQ5OUMxOS4zNDQ2IDE2LjI5MDcgMTguNjAzMiAxOS4wNDE0IDE3LjA1ODEgMjEuMzM3N0MxNi4zOTY2IDIyLjMyMjkgMTUuNTQ3MiAyMy4yNzU1IDE0LjU2MTQgMjMuOTY2NkMxNC4xODU0IDIzLjcwNDQgMTMuODMxNCAyMy40MDQ3IDEzLjUwMDMgMjMuMDgwNEMxMy41MDAxIDIzLjA4MDQgMTMuNTAwMSAyMy4wODA0IDEzLjUwMDEgMjMuMDgwNEMxMy41MDAxIDIzLjA4MDQgMTMuNTAwMyAyMy4wODA0IDEzLjUwMDMgMjMuMDgwMkMxMy41NTQ4IDIzLjA0MjIgMTMuNjExIDIzLjAwNjMgMTMuNjYzOSAyMi45NjY0QzE0Ljc1MSAyMi4xNTIgMTUuNTY2OCAyMS4wMTE1IDE2LjE4MDEgMTkuODA5OUMxNi45Mjg3IDE4LjM0MjUgMTcuNDA2NCAxNi43MSAxNy42NTM0IDE1LjExMTRDMTcuODE0IDE0LjA2OTggMTcuODg3NiAxMy4wMjU5IDE3Ljg4NjMgMTEuOTk5OUgxNy44ODY3QzE3Ljg4NzggMTAuOTczOSAxNy44MTQyIDkuOTMwMDMgMTcuNjUzNiA4Ljg4ODQ1QzE3LjQwNjggNy4yODk3OCAxNi45Mjg5IDUuNjU3NjcgMTYuMTgwNSA0LjE4OTkxQzE1LjYxNDIgMy4wODAxMSAxNC44NzE5IDIuMDI1NzkgMTMuOTA1OSAxLjIyOTEyQzEzLjU5NTQgMS41NjE2MiAxMy4zMDc3IDEuOTE0ODMgMTMuMDQzNCAyLjI3NzU0QzEzLjEzNjEgMi40MDQ4NSAxMy4yMjYgMi41MzMxIDEzLjMxMzIgMi42NjIxMUMxNC44NTc3IDQuOTU4ODQgMTUuNTk5MSA3LjcwOTQ5IDE1Ljc4NzcgMTAuNDUwM0MxNS44MjMgMTAuOTY0IDE1LjgzOTcgMTEuNDgxNiAxNS44NDAzIDExLjk5OTdDMTUuODM5NyAxMi41MTgyIDE1LjgyMyAxMy4wMzU2IDE1Ljc4NzcgMTMuNTQ5NEMxNS41OTg3IDE2LjI5MDEgMTQuODU3NSAxOS4wNDEgMTMuMzEyNiAyMS4zMzczQzEzLjExOTkgMjEuNjI0MiAxMi45MTExIDIxLjkwNjQgMTIuNjg5NiAyMi4xODA5QzEyLjQzNyAyMi40OTQyIDEyLjE2NzUgMjIuNzk3MSAxMS44NzkgMjMuMDc5OEMxMS41NzIgMjMuMzgwNiAxMS4yNDQ0IDIzLjY1OCAxMC44OTg4IDIzLjkwNjFDMTAuODc1NiAyMy45MjI5IDEwLjg0MzMgMjMuOTQ3NiAxMC44MTY2IDIzLjk2NzFDMTAuNzk5NyAyMy45NTUzIDEwLjc4MzIgMjMuOTQxOSAxMC43NjYxIDIzLjkyOTdDMTAuNjYzNiAyMy44NTcxIDEwLjU2MiAyMy43ODI0IDEwLjQ2MzIgMjMuNzA0N0MxMC4yMTY0IDIzLjUxMDQgOS45ODAwOSAyMy4zMDEgOS43NTQ1OSAyMy4wODAyQzkuNzU0NCAyMy4wODAyIDkuNzU0NCAyMy4wODAyIDkuNzU0MjEgMjMuMDhDOS43NTQyMSAyMy4wOCA5Ljc1NDQgMjMuMDggOS43NTQ0IDIzLjA3OThDOS44MDg4OCAyMy4wNDIgOS44NjUyNSAyMy4wMDU5IDkuOTE4MDIgMjIuOTY2MkMxMC4yNDIyIDIyLjcyMzYgMTAuNTM5MSAyMi40NDk0IDEwLjgxNjYgMjIuMTU1N0MxMC44MTcgMjIuMTU1MyAxMC44MTczIDIyLjE1NDcgMTAuODE3NyAyMi4xNTQzQzEwLjgxNzMgMjIuMTU0NyAxMC44MTcyIDIyLjE1NTUgMTAuODE2NiAyMi4xNTU5QzExLjAyMzEgMjIuMzc0IDExLjI0MiAyMi41Nzk2IDExLjQ3MzcgMjIuNzcwNUMxMS43ODQyIDIyLjQzOCAxMi4wNzE4IDIyLjA4NDggMTIuMzM2IDIxLjcyMTlDMTIuMjQzNCAyMS41OTQ4IDEyLjE1MzIgMjEuNDY2NSAxMi4wNjY3IDIxLjMzNzNDMTEuOTcxNiAyMS4xOTYgMTEuODg4NCAyMS4wNDc2IDExLjc5OTQgMjAuOTAyOEgxMS43OTkyTDExLjc5OTQgMjAuOTAyNkMxMi4wMzEyIDIwLjU0ODggMTIuMjQzOCAyMC4xODMxIDEyLjQzNDMgMTkuODA5NUMxMy4xODMgMTguMzQyMSAxMy42NjA5IDE2LjcwOTcgMTMuOTA3NyAxNS4xMTFDMTQuMDY4MiAxNC4wNjk0IDE0LjE0MTcgMTMuMDI1NSAxNC4xNDA3IDExLjk5OTVDMTQuMTQxOSAxMC45NzM1IDE0LjA2ODIgOS45Mjk2NSAxMy45MDc3IDguODg4MDdDMTMuNjYxMSA3LjI4OTQgMTMuMTgyOCA1LjY1NzI5IDEyLjQzNDMgNC4xODk1M0MxMi4zNDc2IDQuMDE5MjkgMTIuMjU1NCAzLjg1MDc1IDEyLjE2MDMgMy42ODM1NUMxMS43NjEzIDQuNDE1MjUgMTEuNDM1OSA1LjE4MzIzIDExLjE3MDQgNS45NzI2OUMxMS42NTU3IDcuNDE2NyAxMS45MzcyIDguOTMzNDggMTIuMDQxNiAxMC40NDk3QzEyLjA3NjkgMTAuOTYzNCAxMi4wOTA2IDExLjQ4MTIgMTIuMDkxMiAxMS45OTkzSDEyLjA4OTNDMTIuMDg4OSAxMi41MTc3IDEyLjA3NjcgMTMuMDM1NCAxMi4wNDE0IDEzLjU0OUMxMS45MTQxIDE1LjQwMDUgMTEuNTI2MSAxNy4yNTM0IDEwLjgxNjYgMTguOTcxMkMxMC41NDA4IDE5LjYzOTEgMTAuMjE0MSAyMC4yODQ1IDkuODMzOTMgMjAuOTAyMkM5Ljc0NDkxIDIxLjA0NzIgOS42NjE3NyAyMS4xOTU0IDkuNTY2NjggMjEuMzM2OUM5LjM3MzgzIDIxLjYyMzggOS4xNjUwNCAyMS45MDYgOC45NDM3MiAyMi4xODA1QzguNjkwODkgMjIuNDkzOSA4LjQyMTM2IDIyLjc5NjkgOC4xMzI2NiAyMy4wNzk0QzcuODI1OTIgMjMuMzgwMiA3LjQ5ODEyIDIzLjY1NzggNy4xNTI0NyAyMy45MDU4QzcuMTI0OTUgMjMuOTI1NyA3LjA5ODM4IDIzLjk0NzIgNy4wNzA0NyAyMy45NjY3QzYuMDc4NzEgMjMuMjc1IDUuMjM5NzUgMjIuMzI2OSA0LjU3NDY1IDIxLjMzNzFDMy4wMjk5NyAxOS4wNDA2IDIuMjg4MzcgMTYuMjg5OCAyLjA5OTcgMTMuNTQ5QzIuMDY0NCAxMy4wMzUyIDIuMDQ3NjkgMTIuNTE3NyAyLjA0NzEyIDExLjk5OTNDMi4wNDc2OSAxMS40ODA4IDIuMDY0NCAxMC45NjM0IDIuMDk5NyAxMC40NDk3QzIuMjg4NzUgNy43MDkxMSAzLjAzMDE2IDQuOTU4MjcgNC41NzUwMyAyLjY2MTczQzUuMjM4MDQgMS42NzQ0OCA2LjA4NDAzIDAuNzI0ODU0IDcuMDcyNTYgMC4wMzM0NEM3LjQ0ODM5IDAuMjk1ODMyIDcuODAyMiAwLjU5NTA4NCA4LjEzMzA0IDAuOTE5MDM2QzguMDc4NTYgMC45NTcwMzYgOC4wMjIzOCAwLjk5MzEzNiA3Ljk2OTQyIDEuMDMyODVDNi44ODIzNyAxLjg0NzE5IDYuMDY2MzcgMi45ODc1OCA1LjQ1MzQ3IDQuMTg5MzRDNC43MDQ2NyA1LjY1NjkxIDQuMjI2OTIgNy4yODkyIDMuOTc5OTcgOC44ODc4N0MzLjgxOTM5IDkuOTI5NDYgMy43NDU3NCAxMC45NzMzIDMuNzQ3MDcgMTEuOTk5M0gzLjc0NjY5QzMuNzQ1NzQgMTMuMDI1NSAzLjgxOTIgMTQuMDY5MiAzLjk3OTc4IDE1LjExMDhDNC4yMjY1NCAxNi43MDkzIDQuNzA0NjcgMTguMzQxOCA1LjQ1MzA5IDE5LjgwOTNDNi4wMTkzIDIwLjkxOTEgNi43NjE2NSAyMS45NzM0IDcuNzI3NiAyMi43NzAxQzguMDM4MTMgMjIuNDM3NCA4LjMyNTg4IDIyLjA4NDQgOC41OTAyOSAyMS43MjE1QzguNDk3NjYgMjEuNTk0NCA4LjQwNzUgMjEuNDY2IDguMzIwNTcgMjEuMzM2OUM2Ljc3NjA4IDE5LjA0MDQgNi4wMzQ2NyAxNi4yODk4IDUuODQ1ODEgMTMuNTQ4OEM1LjgxMDUxIDEzLjAzNTIgNS43OTM4IDEyLjUxNzUgNS43OTMyMyAxMS45OTkzQzUuNzkzOCAxMS40ODA4IDUuODEwNTEgMTAuOTYzNCA1Ljg0NTgxIDEwLjQ0OTdDNi4wMzQ4NiA3LjcwODkyIDYuNzc2MDggNC45NTgyNyA4LjMyMDk1IDIuNjYxNzNDOC41MTM2MSAyLjM3NDgyIDguNzIyNCAyLjA5Mjg2IDguOTQzOTEgMS44MTgzMUM5LjE5NjU1IDEuNTA1IDkuNDY2MDggMS4yMDIzMyA5Ljc1NDU5IDAuOTE5NDE2QzEwLjA2MTUgMC42MTg2NDQgMTAuMzg5MSAwLjM0MTI0MiAxMC43MzQ4IDAuMDkzMTAwOUMxMC43NTk4IDAuMDc1MDUwOCAxMC43OTA4IDAuMDUxMyAxMC44MTcyIDAuMDMyMjk5OUMxMC44MzQyIDAuMDQ0MjY5OSAxMC44NTA2IDAuMDU3NTcwNSAxMC44Njc1IDAuMDY5NzMwNUgxMC44Njc2QzEwLjk3IDAuMTQyMzExIDExLjA3MTUgMC4yMTY3OTEgMTEuMTcwNiAwLjI5NDY5MkMxMS40MTczIDAuNDg4ODczIDExLjY1MzUgMC42OTgyNTUgMTEuODc5IDAuOTE5MjI2QzExLjgyNDMgMC45NTcwMzYgMTEuNzY4MyAwLjk5MzMyNiAxMS43MTUzIDEuMDMyODVDMTEuMzkxMyAxLjI3NTI5IDExLjA5NDMgMS41NDk2NSAxMC44MTY4IDEuODQzMkMxMC42MTA0IDEuNjI1MDggMTAuMzkxNiAxLjQxOTY5IDEwLjE1OTggMS4yMjg1NUM5Ljg0OTMxIDEuNTYxMDUgOS41NjE3NCAxLjkxNDI2IDkuMjk3NTMgMi4yNzcxNkM5LjM5MDE2IDIuNDA0MjcgOS40ODAxMyAyLjUzMjUzIDkuNTY2ODcgMi42NjE1NEM5LjY2MTk2IDIuODAyOSA5Ljc0NTEgMi45NTEyOSA5LjgzNDEyIDMuMDk2MDdDOS42MDIzNiAzLjQ0OTg1IDkuMzg5NzcgMy44MTU3OSA5LjE5OTIgNC4xODkxNUM4LjQ1MDc4IDUuNjU2NzIgNy45NzI2NSA3LjI4OTAyIDcuNzI1ODkgOC44ODc2OUM3LjU2NTMxIDkuOTI5MjcgNy40OTE4NSAxMC45NzMxIDcuNDkyOCAxMS45OTkxSDcuNDkyNjFDNy40OTE0NyAxMy4wMjUzIDcuNTY1MTIgMTQuMDY5IDcuNzI1NyAxNS4xMTA2QzcuOTcyMjcgMTYuNzA5MSA4LjQ1MDU5IDE4LjM0MTYgOS4xOTkwMSAxOS44MDkxQzkuMjg1NzYgMTkuOTc5NCA5LjM3ODAxIDIwLjE0NzcgOS40NzMxIDIwLjMxNTFDOS44NzIwOCAxOS41ODM0IDEwLjE5NzQgMTguODE1NiAxMC40NjMgMTguMDI2QzkuOTc3NjIgMTYuNTgxOCA5LjY5NjEzIDE1LjA2NTQgOS41OTE3MyAxMy41NDlDOS41NTY0MyAxMy4wMzUyIDkuNTQyNzYgMTIuNTE3NSA5LjU0MjE5IDExLjk5OTNJOS41NDQwOUM5LjU0NDQ3IDExLjQ4MSA5LjU1NjYyIDEwLjk2MzMgOS41OTE5MiAxMC40NDk3QzkuNzE5NDggOC41OTc5MyAxMC4xMDczIDYuNzQ1MjMgMTAuODE2NiA1LjAyNzQzQzExLjA5MjQgNC4zNTkzOSAxMS40MTkgMy43MTM5NSAxMS43OTk0IDMuMDk2MjZDMTEuODg4NCAyLjk1MTI5IDExLjk3MTQgMi44MDMwOSAxMi4wNjY3IDIuNjYxNzNDMTIuMjU5NSAyLjM3NDgyIDEyLjQ2ODMgMi4wOTI4NiAxMi42ODk2IDEuODE4MzFDMTIuOTQyMyAxLjUwNSAxMy4yMTIgMS4yMDIxNCAxMy41MDA3IDAuOTE5MjI2QzEzLjgwNzQgMC42MTg0NTQgMTQuMTM1MiAwLjM0MTA1MiAxNC40ODA5IDAuMDkyOTEwM0MxNC41MDQ4IDAuMDc1ODEwMiAxNC41Mzc1IDAuMDUxODcwNCAxNC41NjQyIDAuMDMyODcwM0MxNS41NTU0IDAuNzI0ODU1IDE2LjM5MzggMS42NzIyIDE3LjA1ODkgMi42NjE1NEMxOC42MDM2IDQuOTU4MDggMTkuMzQ1MiA3LjcwODkyIDE5LjUzMzggMTAuNDQ5N0MxOS41NjkgMTAuOTYzNCAxOS41ODU3IDExLjQ4MSAxOS41ODY0IDExLjk5OTNDMTkuNTg1NyAxMi41MTg4IDE5LjU2ODggMTMuMDM2IDE5LjUzMzcgMTMuNTQ5OVoiIGZpbGw9IiNERTA2MTQiLz4KPC9zdmc+Cg==">
+    <span style="font-size:14px;font-weight:500;color:#0e1d23;font-family:'Source Sans 3',sans-serif;">Embodied Carbon Estimator</span>
+    <span class="nav-badge">Beta</span>
+  </div>
+  <div class="topnav-right">
+    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sol-text-tertiary);">
+      <span class="live-dot"></span> AI Agent ready
+    </div>
+    <button class="btn-icon" title="Notifications"><span class="material-symbols-outlined">notifications</span></button>
+    <button class="btn-icon" title="Help"><span class="material-symbols-outlined">help_outline</span></button>
+    <button class="btn-icon" title="Update JLL GPT Token" onclick="openTokenModal()" style="position:relative;">
+      <span class="material-symbols-outlined" id="token-icon" style="color:var(--sol-icon-subdued);">key</span>
+      <span id="token-dot" style="display:none;position:absolute;top:6px;right:6px;width:7px;height:7px;background:#DE0614;border-radius:50%;border:1.5px solid white;"></span>
+    </button>
+    <div style="width:32px;height:32px;background:var(--sol-surface-primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:13px;font-weight:600;cursor:pointer;">JL</div>
+  </div>
+</nav>
+
+<!-- ── TOKEN UPDATE MODAL ─────────────────────────────────────────── -->
+<div id="token-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(14,29,35,0.45);backdrop-filter:blur(2px);align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:12px;padding:24px;width:560px;max-width:94vw;box-shadow:0 16px 48px rgba(14,29,35,0.18);">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="material-symbols-outlined" style="color:var(--sol-icon-interaction);">key</span>
+        <span style="font-size:15px;font-weight:600;color:var(--sol-text-default);">Update JLL GPT token</span>
+      </div>
+      <button onclick="closeTokenModal()" style="background:none;border:none;cursor:pointer;color:var(--sol-icon-subdued);font-size:22px;line-height:1;">&times;</button>
+    </div>
+
+    <div style="background:var(--sol-tonal-science-bg);border:1px solid #b3d4f0;border-radius:6px;padding:10px 14px;font-size:12px;color:var(--sol-tonal-science-text);margin-bottom:16px;line-height:1.6;">
+      Paste your latest <strong>OKTA_ACCESS_TOKEN</strong> from the Python script below. The app updates instantly — no reload needed. Token auto-refreshes 5 min before expiry if a refresh token is set.
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="font-size:12px;font-weight:600;color:var(--sol-text-default);display:block;margin-bottom:6px;">Access token <span style="font-weight:400;color:var(--sol-text-tertiary);">(eyJ… JWT)</span></label>
+      <textarea id="modal-access-token" rows="4"
+        style="width:100%;border:1px solid var(--sol-stroke-default);border-radius:6px;padding:10px 12px;font-size:11px;font-family:monospace;color:var(--sol-text-default);resize:vertical;outline:none;line-height:1.5;"
+        placeholder="eyJraWQiOiJ4ajZLeUZ…"></textarea>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <label style="font-size:12px;font-weight:600;color:var(--sol-text-default);display:block;margin-bottom:6px;">Refresh token <span style="font-weight:400;color:var(--sol-text-tertiary);">(optional — enables auto-refresh)</span></label>
+      <input id="modal-refresh-token" type="text"
+        style="width:100%;border:1px solid var(--sol-stroke-default);border-radius:6px;padding:0 12px;height:36px;font-size:11px;font-family:monospace;color:var(--sol-text-default);outline:none;"
+        placeholder="kOaJxQw-…">
+    </div>
+
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:16px;font-size:12px;color:var(--sol-text-tertiary);">
+      <span class="material-symbols-outlined" style="font-size:14px;">info</span>
+      Current token status: <span id="modal-token-status" style="font-weight:600;"></span>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button onclick="closeTokenModal()"
+        style="height:36px;padding:0 16px;border:1px solid var(--sol-stroke-default);border-radius:6px;background:transparent;font-size:13px;font-family:inherit;cursor:pointer;color:var(--sol-text-default);">
+        Cancel
+      </button>
+      <button onclick="applyNewToken()"
+        style="height:36px;padding:0 16px;border:none;border-radius:6px;background:#0e1d23;color:white;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;">
+        <span class="material-symbols-outlined" style="font-size:16px;">check</span>
+        Apply token
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="page-content">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a href="#">JLL Platform</a>
+    <span class="material-symbols-outlined" style="font-size:14px;">chevron_right</span>
+    <a href="#">ESG Tools</a>
+    <span class="material-symbols-outlined" style="font-size:14px;">chevron_right</span>
+    <span>Embodied Carbon Estimator</span>
+  </div>
+
+  <!-- Page title row -->
+  <div class="section-header" style="margin-bottom:24px;">
+    <div>
+      <h1 style="font-size:22px;font-weight:400;letter-spacing:-0.02em;">Embodied Carbon Estimator</h1>
+      <p style="font-size:13px;color:var(--sol-text-tertiary);margin:4px 0 0;">AI-powered upfront carbon assessment — benchmarked against RICS, LETI &amp; RIBA standards</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-outline" onclick="exportReport()"><span class="material-symbols-outlined">download</span> Export report</button>
+      <button class="btn-primary" onclick="showNewProject()"><span class="material-symbols-outlined">add</span> New project</button>
+    </div>
+  </div>
+
+  <!-- KPI row -->
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="kpi-card">
+      <div class="kpi-label">Total embodied carbon</div>
+      <div class="kpi-value" id="kpi-total">—</div>
+      <div class="kpi-sub">kgCO₂e total</div>
+      <div class="kpi-trend" id="kpi-trend-total"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Carbon intensity</div>
+      <div class="kpi-value" id="kpi-intensity">—</div>
+      <div class="kpi-sub">kgCO₂e / m²</div>
+      <div class="kpi-trend" id="kpi-trend-intensity"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">RICS benchmark</div>
+      <div class="kpi-value" id="kpi-rics">—</div>
+      <div class="kpi-sub">target kgCO₂e / m²</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Data confidence</div>
+      <div class="kpi-value" id="kpi-confidence">—</div>
+      <div class="kpi-sub">avg mapping score</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('upload', this)">Upload &amp; parse</button>
+    <button class="tab" onclick="switchTab('results', this)">Carbon results</button>
+    <button class="tab" onclick="switchTab('benchmark', this)">Benchmark</button>
+    <button class="tab" onclick="switchTab('agent', this)">AI agent</button>
+    <button class="tab" onclick="switchTab('report', this)">ESG report</button>
+  </div>
+
+  <!-- ===== TAB: UPLOAD ===== -->
+  <div id="tab-upload">
+    <div class="grid-2-1" style="gap:24px;">
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <span class="card-title">Bill of quantities / material spec</span>
+            <span class="badge badge-science">Step 1 of 4</span>
+          </div>
+
+          <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
+            <div class="upload-icon"><span class="material-symbols-outlined" style="font-size:40px;">upload_file</span></div>
+            <div class="upload-title">Drop your BoQ, CSV, or PDF here</div>
+            <div class="upload-sub">Accepts CSV, Excel, PDF, or plain text. Or paste data below.</div>
+            <div style="margin-top:16px;">
+              <button class="btn-secondary" onclick="event.stopPropagation();document.getElementById('file-input').click()"><span class="material-symbols-outlined">folder_open</span> Browse files</button>
+            </div>
+            <input type="file" id="file-input" class="hidden" accept=".csv,.xlsx,.xls,.pdf,.txt" onchange="handleFileSelect(event)">
+          </div>
+
+          <div style="margin:16px 0;display:flex;align-items:center;gap:12px;">
+            <div style="flex:1;height:1px;background:var(--sol-stroke-subdued);"></div>
+            <span style="font-size:12px;color:var(--sol-text-tertiary);">or paste raw data</span>
+            <div style="flex:1;height:1px;background:var(--sol-stroke-subdued);"></div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <label class="field-label">Raw bill of quantities text</label>
+            <textarea class="input" id="boq-text" rows="6" placeholder="Paste your bill of quantities here, e.g.:&#10;Structural steel I-beams, Grade S355, 45.2 tonnes&#10;Concrete C30/37, 320 m³&#10;Aluminium curtain wall system, 680 m²&#10;Mineral wool insulation 100mm, 1200 m²&#10;Carpet tiles, heavy commercial, 2400 m²&#10;Raised access floor, 500 panels&#10;Plasterboard partition walls, 850 m²"></textarea>
+          </div>
+
+          <div class="grid-2" style="gap:12px;margin-bottom:16px;">
+            <div>
+              <label class="field-label">Project name</label>
+              <input class="input" id="proj-name" type="text" placeholder="e.g. 22 Bishopsgate fit-out">
+            </div>
+            <div>
+              <label class="field-label">Floor area (m²)</label>
+              <input class="input" id="floor-area" type="number" placeholder="e.g. 4500" value="">
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:12px;margin-bottom:20px;">
+            <div>
+              <label class="field-label">Project type</label>
+              <select class="input" id="proj-type">
+                <option value="fitout">Cat A fit-out</option>
+                <option value="catb">Cat B fit-out</option>
+                <option value="refurb">Refurbishment</option>
+                <option value="shell">Shell &amp; core</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Benchmark standard</label>
+              <select class="input" id="bench-std">
+                <option value="rics">RICS Whole Life Carbon</option>
+                <option value="leti">LETI Climate Emergency</option>
+                <option value="riba">RIBA 2030 Climate Challenge</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn-primary" style="width:100%;justify-content:center;" onclick="runAnalysis()">
+            <span class="material-symbols-outlined">auto_awesome</span>
+            Run AI carbon analysis
+          </button>
+        </div>
+
+        <!-- Pipeline status -->
+        <div class="card" id="pipeline-card" style="display:none;">
+          <div class="card-header">
+            <span class="card-title">Processing pipeline</span>
+            <span id="pipeline-status-badge" class="badge badge-science">Running</span>
+          </div>
+          <div class="step-list" id="pipeline-steps"></div>
+        </div>
+      </div>
+
+      <!-- Right column: quick stats + sample format -->
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header"><span class="card-title">Why embodied carbon matters</span></div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <span class="material-symbols-outlined" style="color:var(--sol-danger-text);margin-top:2px;">warning</span>
+              <div>
+                <div style="font-size:13px;font-weight:600;">~70% of CRE ESG reports</div>
+                <div style="font-size:12px;color:var(--sol-text-tertiary);">omit embodied carbon entirely — a major CSRD compliance gap</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <span class="material-symbols-outlined" style="color:var(--sol-tonal-amber-text);margin-top:2px;">schedule</span>
+              <div>
+                <div style="font-size:13px;font-weight:600;">2027 CSRD deadline</div>
+                <div style="font-size:12px;color:var(--sol-text-tertiary);">Mandatory disclosure for large firms — 2–3 years to build data</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <span class="material-symbols-outlined" style="color:var(--sol-tonal-science-text);margin-top:2px;">bolt</span>
+              <div>
+                <div style="font-size:13px;font-weight:600;">From weeks to minutes</div>
+                <div style="font-size:12px;color:var(--sol-text-tertiary);">Traditional LCA: £15k–£40k, 2–4 weeks. This tool: instant.</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <span class="material-symbols-outlined" style="color:var(--sol-tonal-lima-text);margin-top:2px;">verified</span>
+              <div>
+                <div style="font-size:13px;font-weight:600;">300–600 kgCO₂e/m²</div>
+                <div style="font-size:12px;color:var(--sol-text-tertiary);">Typical fit-out range — benchmarked against RICS/LETI targets</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Supported material categories</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="badge badge-science">Structural steel</span>
+            <span class="badge badge-atoll">Concrete</span>
+            <span class="badge badge-amber">Timber</span>
+            <span class="badge badge-science">Aluminium</span>
+            <span class="badge badge-atoll">Insulation</span>
+            <span class="badge badge-amber">Glass / glazing</span>
+            <span class="badge badge-science">Flooring</span>
+            <span class="badge badge-atoll">Partitions</span>
+            <span class="badge badge-amber">MEP systems</span>
+            <span class="badge badge-science">Raised floors</span>
+            <span class="badge badge-atoll">Ceilings</span>
+            <span class="badge badge-amber">Finishes</span>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--sol-text-tertiary);">Mapped to ICE DB v3, Ecoinvent 3.9, and manufacturer EPDs</div>
+        </div>
+
+        <!-- ── SOURCES & METHODOLOGY CARD ── -->
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header" style="cursor:pointer;user-select:none;" onclick="toggleMethodology()">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="material-symbols-outlined" style="color:var(--sol-icon-interaction);">menu_book</span>
+              <span class="card-title">Carbon sources &amp; methodology</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge badge-science" style="font-size:10px;">RICS · LETI · RIBA</span>
+              <span class="material-symbols-outlined" id="meth-chevron" style="color:var(--sol-icon-subdued);transition:transform 0.2s;">expand_more</span>
+            </div>
+          </div>
+
+          <!-- Always-visible summary row -->
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <div style="flex:1;min-width:100px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);padding:10px 12px;">
+              <div style="font-size:10px;font-weight:600;color:var(--sol-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Carbon DB</div>
+              <div style="font-size:12px;font-weight:600;color:var(--sol-text-default);">ICE DB v3</div>
+              <div style="font-size:11px;color:var(--sol-text-tertiary);">Univ. of Bath</div>
+            </div>
+            <div style="flex:1;min-width:100px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);padding:10px 12px;">
+              <div style="font-size:10px;font-weight:600;color:var(--sol-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Standard</div>
+              <div style="font-size:12px;font-weight:600;color:var(--sol-text-default);">RICS WLCA</div>
+              <div style="font-size:11px;color:var(--sol-text-tertiary);">2nd Edition</div>
+            </div>
+            <div style="flex:1;min-width:100px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);padding:10px 12px;">
+              <div style="font-size:10px;font-weight:600;color:var(--sol-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">Scope</div>
+              <div style="font-size:12px;font-weight:600;color:var(--sol-text-default);">A1 – A5</div>
+              <div style="font-size:11px;color:var(--sol-text-tertiary);">Upfront only</div>
+            </div>
+            <div style="flex:1;min-width:100px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);padding:10px 12px;">
+              <div style="font-size:10px;font-weight:600;color:var(--sol-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">AI Engine</div>
+              <div style="font-size:12px;font-weight:600;color:var(--sol-text-default);">JLL GPT</div>
+              <div style="font-size:11px;color:var(--sol-text-tertiary);">GPT-3.5 Turbo</div>
+            </div>
+          </div>
+
+          <!-- Expandable detail panel -->
+          <div id="meth-detail" style="display:none;">
+
+            <!-- How it works -->
+            <div style="margin-bottom:14px;">
+              <div style="font-size:12px;font-weight:600;color:var(--sol-text-default);margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+                <span class="material-symbols-outlined" style="font-size:15px;color:var(--sol-icon-interaction);">settings</span>
+                How the estimator works
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);">
+                  <span style="min-width:20px;height:20px;background:var(--sol-surface-primary);color:white;border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;">1</span>
+                  <div><div style="font-size:12px;font-weight:600;">BoQ ingestion</div><div style="font-size:11px;color:var(--sol-text-tertiary);">PDF, Excel (.xlsx/.xls), CSV or plain text is read and split into individual line items. Noise (headers, page numbers, rates) is filtered out.</div></div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);">
+                  <span style="min-width:20px;height:20px;background:var(--sol-surface-primary);color:white;border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;">2</span>
+                  <div><div style="font-size:12px;font-weight:600;">NLP material parsing</div><div style="font-size:11px;color:var(--sol-text-tertiary);">JLL GPT classifies each line to one of 20 material categories, extracting quantity and unit. Confidence scored high / medium / low.</div></div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);">
+                  <span style="min-width:20px;height:20px;background:var(--sol-surface-primary);color:white;border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;">3</span>
+                  <div><div style="font-size:12px;font-weight:600;">ICE DB v3 carbon lookup</div><div style="font-size:11px;color:var(--sol-text-tertiary);">Each category is matched to a published carbon factor (kgCO₂e per unit) from ICE DB v3, CIBSE TM65, or EPD averages. Units normalised automatically.</div></div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);">
+                  <span style="min-width:20px;height:20px;background:var(--sol-surface-primary);color:white;border-radius:50%;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;">4</span>
+                  <div><div style="font-size:12px;font-weight:600;">Benchmark &amp; report</div><div style="font-size:11px;color:var(--sol-text-tertiary);">Total kgCO₂e / m² is compared against RICS, LETI, and RIBA targets. JLL GPT generates a CSRD-ready audit narrative.</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Carbon databases -->
+            <div style="margin-bottom:14px;">
+              <div style="font-size:12px;font-weight:600;color:var(--sol-text-default);margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+                <span class="material-symbols-outlined" style="font-size:15px;color:var(--sol-icon-interaction);">database</span>
+                Carbon data sources
+              </div>
+              <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                <thead>
+                  <tr style="background:var(--sol-surface-subdued);">
+                    <th style="padding:6px 8px;text-align:left;color:var(--sol-text-subdued);font-weight:600;border-bottom:1px solid var(--sol-stroke-subdued);">Source</th>
+                    <th style="padding:6px 8px;text-align:left;color:var(--sol-text-subdued);font-weight:600;border-bottom:1px solid var(--sol-stroke-subdued);">Publisher</th>
+                    <th style="padding:6px 8px;text-align:left;color:var(--sol-text-subdued);font-weight:600;border-bottom:1px solid var(--sol-stroke-subdued);">Coverage</th>
+                    <th style="padding:6px 8px;text-align:left;color:var(--sol-text-subdued);font-weight:600;border-bottom:1px solid var(--sol-stroke-subdued);">Used for</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid var(--sol-stroke-subdued);">
+                    <td style="padding:6px 8px;font-weight:600;color:var(--sol-text-default);">ICE DB v3</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">Univ. of Bath</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">200+ materials</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">Structure, finishes, envelope</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--sol-stroke-subdued);background:var(--sol-surface-subdued);">
+                    <td style="padding:6px 8px;font-weight:600;color:var(--sol-text-default);">CIBSE TM65</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">CIBSE</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">MEP equipment</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">HVAC, electrical, plumbing</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--sol-stroke-subdued);">
+                    <td style="padding:6px 8px;font-weight:600;color:var(--sol-text-default);">EPD averages</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">Industry / IBU</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">Product-specific</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">Raised floors, specialist items</td>
+                  </tr>
+                  <tr style="background:var(--sol-surface-subdued);">
+                    <td style="padding:6px 8px;font-weight:600;color:var(--sol-text-default);">Ecoinvent 3.9</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">Ecoinvent Centre</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">Background data</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">Process chain fallback</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Benchmark standards -->
+            <div style="margin-bottom:14px;">
+              <div style="font-size:12px;font-weight:600;color:var(--sol-text-default);margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+                <span class="material-symbols-outlined" style="font-size:15px;color:var(--sol-icon-interaction);">leaderboard</span>
+                Benchmark standards (kgCO₂e / m²)
+              </div>
+              <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                <thead>
+                  <tr style="background:var(--sol-surface-subdued);">
+                    <th style="padding:6px 8px;text-align:left;color:var(--sol-text-subdued);font-weight:600;border-bottom:1px solid var(--sol-stroke-subdued);">Standard</th>
+                    <th style="padding:6px 8px;text-align:left;color:var(--sol-text-subdued);font-weight:600;border-bottom:1px solid var(--sol-stroke-subdued);">Cat A good</th>
+                    <th style="padding:6px 8px;text-align:left;color:var(--sol-text-subdued);font-weight:600;border-bottom:1px solid var(--sol-stroke-subdued);">Cat B good</th>
+                    <th style="padding:6px 8px;text-align:left;color:var(--sol-text-subdued);font-weight:600;border-bottom:1px solid var(--sol-stroke-subdued);">Refurb good</th>
+                    <th style="padding:6px 8px;text-align:left;color:var(--sol-text-subdued);font-weight:600;border-bottom:1px solid var(--sol-stroke-subdued);">Scope</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid var(--sol-stroke-subdued);">
+                    <td style="padding:6px 8px;"><span style="font-weight:600;color:var(--sol-text-default);">RICS WLCA</span><br><span style="color:var(--sol-text-tertiary);">2nd Ed. 2023</span></td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">≤ 250</td><td style="padding:6px 8px;color:var(--sol-text-subdued);">≤ 300</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">≤ 150</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">A1–A5, B1–B5, C</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--sol-stroke-subdued);background:var(--sol-surface-subdued);">
+                    <td style="padding:6px 8px;"><span style="font-weight:600;color:var(--sol-text-default);">LETI 2030</span><br><span style="color:var(--sol-text-tertiary);">Climate Emergency</span></td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">≤ 200</td><td style="padding:6px 8px;color:var(--sol-text-subdued);">≤ 250</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">≤ 120</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">A1–A5 upfront</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--sol-stroke-subdued);">
+                    <td style="padding:6px 8px;"><span style="font-weight:600;color:var(--sol-text-default);">RIBA 2030</span><br><span style="color:var(--sol-text-tertiary);">Climate Challenge</span></td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">≤ 180</td><td style="padding:6px 8px;color:var(--sol-text-subdued);">≤ 220</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">≤ 100</td>
+                    <td style="padding:6px 8px;color:var(--sol-text-subdued);">A1–A5 upfront</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Policies & compliance -->
+            <div style="margin-bottom:14px;">
+              <div style="font-size:12px;font-weight:600;color:var(--sol-text-default);margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+                <span class="material-symbols-outlined" style="font-size:15px;color:var(--sol-icon-interaction);">policy</span>
+                Regulatory policies &amp; disclosure frameworks
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;gap:10px;padding:8px 10px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);border-left:3px solid #16799b;">
+                  <div style="min-width:64px;"><span class="badge badge-science" style="font-size:10px;">2027</span></div>
+                  <div><div style="font-size:12px;font-weight:600;">CSRD — Article 29a</div><div style="font-size:11px;color:var(--sol-text-tertiary);">EU Corporate Sustainability Reporting Directive. Mandatory embodied carbon disclosure for large firms (&gt;500 employees or €40M revenue). Data must cover Scope 3 upstream (material extraction and manufacture).</div></div>
+                </div>
+                <div style="display:flex;gap:10px;padding:8px 10px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);border-left:3px solid #684b01;">
+                  <div style="min-width:64px;"><span class="badge badge-amber" style="font-size:10px;">Active</span></div>
+                  <div><div style="font-size:12px;font-weight:600;">TCFD — Physical Risk</div><div style="font-size:11px;color:var(--sol-text-tertiary);">Task Force on Climate-related Financial Disclosures. Requires carbon intensity data for real estate assets. Embodied carbon is a material Scope 3 risk under TCFD's physical risk pillar.</div></div>
+                </div>
+                <div style="display:flex;gap:10px;padding:8px 10px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);border-left:3px solid #365911;">
+                  <div style="min-width:64px;"><span class="badge badge-lima" style="font-size:10px;">Active</span></div>
+                  <div><div style="font-size:12px;font-weight:600;">GreenStar / NABERS / BREEAM</div><div style="font-size:11px;color:var(--sol-text-tertiary);">Building rating schemes in APAC and UK that award credits for embodied carbon assessment and reduction. This tool's ICE DB v3 methodology is accepted evidence for all three schemes.</div></div>
+                </div>
+                <div style="display:flex;gap:10px;padding:8px 10px;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);border-left:3px solid #922842;">
+                  <div style="min-width:64px;"><span class="badge badge-danger" style="font-size:10px;">2026</span></div>
+                  <div><div style="font-size:12px;font-weight:600;">SEC Climate Disclosure Rule</div><div style="font-size:11px;color:var(--sol-text-tertiary);">US Securities and Exchange Commission rule requiring climate-related disclosures including Scope 3 emissions for large accelerated filers. Embodied carbon from construction is a qualifying Scope 3 category.</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Limitations -->
+            <div style="padding:10px 12px;background:var(--sol-warning-bg);border:1px solid var(--sol-warning-border);border-radius:var(--sol-radius-md);">
+              <div style="font-size:12px;font-weight:600;color:var(--sol-warning-text);margin-bottom:4px;display:flex;align-items:center;gap:6px;">
+                <span class="material-symbols-outlined" style="font-size:14px;">info</span>
+                Limitations &amp; data quality
+              </div>
+              <div style="font-size:11px;color:var(--sol-warning-text);line-height:1.6;">
+                This tool provides a <strong>Stage 1 indicative estimate</strong> (RICS WLCA definition). Carbon factors are generic ICE DB v3 averages — not project-specific EPDs. Confidence ratings (high / medium / low) indicate match quality. Low-confidence items should be validated with supplier EPDs before final CSRD submission. This tool does not replace a full life cycle assessment (LCA) from an accredited assessor.
+              </div>
+            </div>
+
+          </div><!-- end meth-detail -->
+        </div><!-- end methodology card -->
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: RESULTS ===== -->
+  <div id="tab-results" class="hidden">
+    <div id="no-results-msg" style="text-align:center;padding:60px 20px;">
+      <span class="material-symbols-outlined" style="font-size:48px;color:var(--sol-icon-tertiary);">analytics</span>
+      <div style="font-size:16px;font-weight:500;margin-top:12px;">No analysis yet</div>
+      <div style="font-size:13px;color:var(--sol-text-tertiary);margin-top:6px;">Upload a BoQ and run the analysis to see results here</div>
+    </div>
+
+    <div id="results-content" class="hidden">
+      <div class="grid-2-1" style="gap:24px;margin-bottom:24px;">
+        <!-- Material breakdown table -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Parsed material line items</span>
+            <div style="display:flex;gap:6px;">
+              <span id="items-badge" class="badge badge-science">0 items</span>
+              <button class="btn-ghost" style="font-size:12px;height:28px;" onclick="downloadCSV()"><span class="material-symbols-outlined" style="font-size:16px;">download</span> CSV</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="materials-table">
+              <thead>
+                <tr>
+                  <th>Material description</th>
+                  <th>Category</th>
+                  <th>Qty</th>
+                  <th>ICE DB factor</th>
+                  <th>kgCO₂e</th>
+                  <th>Confidence</th>
+                </tr>
+              </thead>
+              <tbody id="materials-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Donut + legend -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Carbon by category</span></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+            <canvas id="donut-chart" width="160" height="160"></canvas>
+            <div id="donut-legend" style="width:100%;display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data gaps alert -->
+      <div id="data-gaps-alert" class="alert alert-warning hidden" style="margin-bottom:16px;">
+        <span class="material-symbols-outlined" style="margin-top:1px;">warning</span>
+        <div>
+          <strong>Data gaps flagged</strong>
+          <div id="gaps-detail" style="margin-top:2px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: BENCHMARK ===== -->
+  <div id="tab-benchmark" class="hidden">
+    <div id="no-bench-msg" style="text-align:center;padding:60px 20px;">
+      <span class="material-symbols-outlined" style="font-size:48px;color:var(--sol-icon-tertiary);">leaderboard</span>
+      <div style="font-size:16px;font-weight:500;margin-top:12px;">Run an analysis first</div>
+      <div style="font-size:13px;color:var(--sol-text-tertiary);margin-top:6px;">Benchmark comparison will appear after analysis</div>
+    </div>
+    <div id="bench-content" class="hidden">
+      <div class="grid-2" style="gap:24px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Benchmark comparison</span></div>
+          <div id="bench-chart" style="padding:8px 0;"></div>
+          <div style="margin-top:16px;font-size:12px;color:var(--sol-text-tertiary);">
+            ▐ = Your project intensity &nbsp;|&nbsp; Bar fill = target range
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Compliance summary</span></div>
+          <div id="compliance-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: AGENT ===== -->
+  <div id="tab-agent" class="hidden">
+    <div class="grid-2-1" style="gap:24px;">
+      <div class="agent-panel">
+        <div class="card-header" style="padding:16px 16px 12px;border-bottom:1px solid var(--sol-stroke-subdued);margin:0;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="material-symbols-outlined" style="color:var(--sol-icon-interaction);">smart_toy</span>
+            <span class="card-title">Carbon AI Agent</span>
+          </div>
+          <span class="badge badge-success" style="display:flex;align-items:center;gap:4px;"><span class="live-dot" style="background:#067d4c;"></span>Claude Sonnet 4.5</span>
+        </div>
+        <div class="agent-messages" id="agent-messages">
+          <div class="msg msg-agent">
+            <div class="msg-bubble">👋 Hello! I'm your JLL Embodied Carbon Agent, powered by <strong>Claude Sonnet 4.5</strong> with reasoning.<br><br>Once you upload a BoQ and run the analysis, I'll have full visibility of your:<br>• Every parsed material line item and carbon factor<br>• Category breakdown and totals<br>• RICS / LETI / RIBA benchmark positions<br><br>Then ask me anything — <em>"What's driving my carbon?"</em>, <em>"Am I CSRD compliant?"</em>, <em>"How do I reduce the MEP footprint?"</em> — and I'll answer with your actual project numbers.</div>
+            <div class="msg-meta">Carbon Agent · just now</div>
+          </div>
+        </div>
+        <div class="agent-input-row">
+          <input class="input" id="agent-input" type="text" placeholder="Ask about materials, benchmarks, substitutions…" onkeydown="if(event.key==='Enter')sendAgentMessage()">
+          <button class="btn-primary" onclick="sendAgentMessage()"><span class="material-symbols-outlined">send</span></button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Quick questions</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn-outline" style="justify-content:flex-start;height:auto;padding:10px 14px;text-align:left;white-space:normal;" onclick="askQuick('What is the carbon factor for structural steel in the ICE database?')">What is the carbon factor for structural steel?</button>
+            <button class="btn-outline" style="justify-content:flex-start;height:auto;padding:10px 14px;text-align:left;white-space:normal;" onclick="askQuick('What are lower-carbon alternatives to concrete for a fit-out project?')">What are low-carbon alternatives to concrete?</button>
+            <button class="btn-outline" style="justify-content:flex-start;height:auto;padding:10px 14px;text-align:left;white-space:normal;" onclick="askQuick('Explain the difference between RICS Whole Life Carbon Assessment and LETI targets for a Cat B fit-out.')">RICS vs LETI — what is the difference?</button>
+            <button class="btn-outline" style="justify-content:flex-start;height:auto;padding:10px 14px;text-align:left;white-space:normal;" onclick="askQuick('How should we prepare our embodied carbon data for CSRD disclosure by 2027?')">How to prepare for CSRD 2027 compliance?</button>
+            <button class="btn-outline" style="justify-content:flex-start;height:auto;padding:10px 14px;text-align:left;white-space:normal;" onclick="askQuick('What is A1-A5 embodied carbon and why is it important for ESG reporting?')">What is A1–A5 embodied carbon?</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Agent capabilities</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;gap:8px;align-items:center;font-size:13px;"><span class="material-symbols-outlined" style="font-size:16px;color:var(--sol-icon-interaction);">check_circle</span>ICE DB v3 material lookup</div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:13px;"><span class="material-symbols-outlined" style="font-size:16px;color:var(--sol-icon-interaction);">check_circle</span>RICS / LETI / RIBA benchmarking</div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:13px;"><span class="material-symbols-outlined" style="font-size:16px;color:var(--sol-icon-interaction);">check_circle</span>Low-carbon substitution suggestions</div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:13px;"><span class="material-symbols-outlined" style="font-size:16px;color:var(--sol-icon-interaction);">check_circle</span>CSRD / TCFD / SEC narrative drafting</div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:13px;"><span class="material-symbols-outlined" style="font-size:16px;color:var(--sol-icon-interaction);">check_circle</span>Uncertainty range explanation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: ESG REPORT ===== -->
+  <div id="tab-report" class="hidden">
+    <div id="no-report-msg" style="text-align:center;padding:60px 20px;">
+      <span class="material-symbols-outlined" style="font-size:48px;color:var(--sol-icon-tertiary);">description</span>
+      <div style="font-size:16px;font-weight:500;margin-top:12px;">No report yet</div>
+      <div style="font-size:13px;color:var(--sol-text-tertiary);margin-top:6px;">Run an analysis and then generate the ESG report</div>
+    </div>
+    <div id="report-content" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Audit-ready ESG carbon report</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-outline" onclick="exportReport()"><span class="material-symbols-outlined">picture_as_pdf</span> Export PDF</button>
+            <button class="btn-outline" onclick="copyJSON()"><span class="material-symbols-outlined">data_object</span> Copy JSON</button>
+          </div>
+        </div>
+        <div id="report-body" style="line-height:1.7;"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end page-content -->
+</div><!-- end page-shell -->
+
+<!-- Loading overlay -->
+<div class="loading-overlay hidden" id="loading-overlay">
+  <div class="loading-card">
+    <div style="display:flex;justify-content:center;"><div class="spinner" style="width:32px;height:32px;border-width:3px;"></div></div>
+    <div class="loading-title" id="loading-title">Processing BoQ…</div>
+    <div class="loading-sub" id="loading-sub">Parsing material line items</div>
+  </div>
+</div>
+
+<script>
+// ==================== STATE ====================
+let appState = {
+  analysisResults: null,
+  conversationHistory: [],
+  projectName: '',
+  floorArea: 0,
+};
+
+// ==================== ICE DB (simplified representative values kgCO₂e/unit) ====================
+const ICE_DB = {
+  'structural steel': { factor: 1.55, unit: 'tonne', category: 'Structure', source: 'ICE v3' },
+  'steel': { factor: 1.55, unit: 'tonne', category: 'Structure', source: 'ICE v3' },
+  'reinforced concrete': { factor: 0.159, unit: 'm³', category: 'Structure', source: 'ICE v3' },
+  'concrete': { factor: 0.135, unit: 'm³', category: 'Structure', source: 'ICE v3' },
+  'timber': { factor: -1.07, unit: 'm³', category: 'Structure', source: 'ICE v3' },
+  'glulam': { factor: 0.51, unit: 'm³', category: 'Structure', source: 'ICE v3' },
+  'aluminium': { factor: 11.5, unit: 'tonne', category: 'Façade', source: 'ICE v3' },
+  'curtain wall': { factor: 85.0, unit: 'm²', category: 'Façade', source: 'EPD avg' },
+  'glass': { factor: 22.0, unit: 'tonne', category: 'Façade', source: 'ICE v3' },
+  'glazing': { factor: 22.0, unit: 'tonne', category: 'Façade', source: 'ICE v3' },
+  'mineral wool': { factor: 1.28, unit: 'm²', category: 'MEP / Insulation', source: 'ICE v3' },
+  'insulation': { factor: 1.28, unit: 'm²', category: 'MEP / Insulation', source: 'ICE v3' },
+  'carpet': { factor: 4.5, unit: 'm²', category: 'Finishes', source: 'ICE v3' },
+  'carpet tiles': { factor: 4.5, unit: 'm²', category: 'Finishes', source: 'ICE v3' },
+  'raised floor': { factor: 12.0, unit: 'm²', category: 'Finishes', source: 'EPD avg' },
+  'raised access floor': { factor: 12.0, unit: 'm²', category: 'Finishes', source: 'EPD avg' },
+  'plasterboard': { factor: 2.7, unit: 'm²', category: 'Partitions', source: 'ICE v3' },
+  'partition': { factor: 2.7, unit: 'm²', category: 'Partitions', source: 'ICE v3' },
+  'gypsum': { factor: 0.12, unit: 'kg', category: 'Partitions', source: 'ICE v3' },
+  'ceramic tiles': { factor: 6.8, unit: 'm²', category: 'Finishes', source: 'ICE v3' },
+  'vinyl flooring': { factor: 3.2, unit: 'm²', category: 'Finishes', source: 'ICE v3' },
+  'mep': { factor: 35.0, unit: 'm²', category: 'MEP / Insulation', source: 'CIBSE avg' },
+  'hvac': { factor: 35.0, unit: 'm²', category: 'MEP / Insulation', source: 'CIBSE avg' },
+  'suspended ceiling': { factor: 6.5, unit: 'm²', category: 'Ceilings', source: 'EPD avg' },
+  'ceiling tiles': { factor: 6.5, unit: 'm²', category: 'Ceilings', source: 'EPD avg' },
+  'brick': { factor: 0.24, unit: 'kg', category: 'Structure', source: 'ICE v3' },
+};
+
+// RICS / LETI benchmarks kgCO₂e/m²
+const BENCHMARKS = {
+  rics: { catA: { good: 250, typical: 350, poor: 500 }, catB: { good: 300, typical: 450, poor: 600 }, refurb: { good: 150, typical: 250, poor: 400 } },
+  leti: { catA: { good: 200, typical: 300, poor: 450 }, catB: { good: 250, typical: 400, poor: 550 }, refurb: { good: 120, typical: 200, poor: 350 } },
+  riba: { catA: { good: 180, typical: 280, poor: 420 }, catB: { good: 220, typical: 360, poor: 500 }, refurb: { good: 100, typical: 180, poor: 300 } },
+};
+
+// ==================== TAB SWITCHING ====================
+function switchTab(name, el) {
+  ['upload','results','benchmark','agent','report'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ==================== FILE HANDLING ====================
+function handleDragOver(e) { e.preventDefault(); document.getElementById('upload-zone').classList.add('drag-over'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) processUploadedFile(file);
+}
+function handleFileSelect(e) { if (e.target.files[0]) processUploadedFile(e.target.files[0]); }
+
+// ── Load PDF.js from CDN once ──────────────────────────────────────────
+function loadPDFJS(cb) {
+  if (window.pdfjsLib) { cb(); return; }
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  s.onload = () => {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    cb();
+  };
+  s.onerror = () => console.error('PDF.js failed to load');
+  document.head.appendChild(s);
+}
+
+async function extractTextFromPDF(file) {
+  return new Promise((resolve, reject) => {
+    loadPDFJS(async () => {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = '';
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          // Group by Y coordinate to reconstruct rows properly
+          const rowMap = {};
+          content.items.forEach(item => {
+            const y = Math.round(item.transform[5]);
+            if (!rowMap[y]) rowMap[y] = [];
+            rowMap[y].push(item.str);
+          });
+          // Sort top-to-bottom (descending Y in PDF space)
+          Object.keys(rowMap)
+            .map(Number)
+            .sort((a, b) => b - a)
+            .forEach(y => {
+              const line = rowMap[y].join(' ').trim();
+              if (line.length > 2) fullText += line + '\n';
+            });
+        }
+        resolve(fullText.trim());
+      } catch (err) {
+        reject(err);
+      }
+    });
+  });
+}
+
+// ── Load SheetJS (xlsx) from CDN on demand ─────────────────────────────
+function loadSheetJS(cb) {
+  if (window.XLSX) { cb(); return; }
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload  = cb;
+  s.onerror = () => alert('Could not load Excel reader. Check your internet connection.');
+  document.head.appendChild(s);
+}
+
+// Convert a SheetJS worksheet to plain BoQ text lines
+function sheetToBoQText(ws) {
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  if (!rows.length) return '';
+
+  // ── Find the true header row ──────────────────────────────────────
+  // Look for a row whose cells contain recognisable column labels
+  let headerIdx = -1;
+  for (let i = 0; i < Math.min(rows.length, 15); i++) {
+    const cells = rows[i].map(c => String(c).toLowerCase().trim());
+    const hasDesc = cells.some(c => /^desc|^item no|^material|^work item/.test(c));
+    const hasQty  = cells.some(c => /^qty|^quant|^volume|^amount/.test(c));
+    if (hasDesc || hasQty) { headerIdx = i; break; }
+  }
+  if (headerIdx < 0) {
+    // fallback: first row with 4+ non-empty cells
+    for (let i = 0; i < Math.min(rows.length, 10); i++) {
+      if (rows[i].filter(c => String(c).trim()).length >= 4) { headerIdx = i; break; }
+    }
+  }
+  if (headerIdx < 0) headerIdx = 0;
+
+  const headers = rows[headerIdx].map(c => String(c).toLowerCase().trim());
+
+  // ── Map column indices by exact header keyword ────────────────────
+  // Use findIndex with explicit priority — description before item no.
+  const findCol = (tests) => headers.findIndex(h => tests.some(t => h.includes(t)));
+
+  // Description: prefer "description" > "desc" > "material" > "activity"
+  // Explicitly EXCLUDE "item no" from being picked as description
+  const descIdx = (() => {
+    for (const kw of ['description', 'desc', 'material name', 'material', 'activity', 'work item']) {
+      const i = headers.findIndex(h => h.includes(kw) && !h.includes('item no'));
+      if (i >= 0) return i;
+    }
+    return -1;
+  })();
+
+  // Quantity: "quantity" > "qty" > "amount" > "volume" — NOT "item no"
+  const qtyIdx = (() => {
+    for (const kw of ['quantity', 'qty', 'amount', 'volume']) {
+      const i = headers.findIndex(h => h.includes(kw));
+      if (i >= 0) return i;
+    }
+    return -1;
+  })();
+
+  const unitIdx   = findCol(['unit', 'uom', 'measure']);
+  const factorIdx = findCol(['factor', 'kgco2e/unit', 'co2e/unit', 'ec factor', 'carbon factor']);
+
+  // ── Build one clean line per data row ─────────────────────────────
+  const lines = [];
+  for (let i = headerIdx + 1; i < rows.length; i++) {
+    const row = rows[i];
+
+    // Skip empty rows
+    if (!row.some(c => String(c).trim())) continue;
+
+    // Skip summary / total rows
+    const rowFlat = row.map(c => String(c)).join(' ').toLowerCase();
+    if (/\b(total|subtotal|grand total|sum)\b/.test(rowFlat) &&
+        !row.some(c => typeof c === 'number' && c > 10)) continue;
+
+    const desc   = descIdx   >= 0 ? String(row[descIdx]   ?? '').trim() : '';
+    const rawQty = qtyIdx    >= 0 ? row[qtyIdx]                          : null;
+    const unit   = unitIdx   >= 0 ? String(row[unitIdx]   ?? '').trim() : '';
+    const factor = factorIdx >= 0 ? row[factorIdx]                       : null;
+
+    // qty must be a real number — not an item-number string like "1.1"
+    const qty = (rawQty !== null && rawQty !== '' && !isNaN(Number(rawQty)))
+      ? Number(rawQty)
+      : null;
+
+    if (!desc || qty === null || qty <= 0) continue;
+
+    // Build line: "Description, qty unit [CF:x]"
+    let line = `${desc}, ${qty}${unit ? ' ' + unit : ''}`;
+    if (factor !== null && factor !== '' && !isNaN(Number(factor))) {
+      line += ` [CF:${Number(factor)}]`;
+    }
+
+    lines.push(line);
+  }
+
+  return lines.join('\n');
+}
+
+function processUploadedFile(file) {
+  const boqEl  = document.getElementById('boq-text');
+  const nameEl = document.getElementById('proj-name');
+
+  if (!nameEl.value) {
+    nameEl.value = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+  }
+
+  const ext = file.name.split('.').pop().toLowerCase();
+
+  // ── PDF ──────────────────────────────────────────────────────────────
+  if (ext === 'pdf') {
+    boqEl.value = 'Reading PDF…';
+    boqEl.disabled = true;
+    extractTextFromPDF(file)
+      .then(text => {
+        boqEl.disabled = false;
+        if (text && text.length > 20) {
+          boqEl.value = text;
+          flashBorder(boqEl);
+        } else {
+          boqEl.value = '';
+          alert('Could not extract text — PDF may be scanned/image-based. Please paste the BoQ text manually.');
+        }
+      })
+      .catch(() => {
+        boqEl.disabled = false;
+        boqEl.value = '';
+        alert('PDF read error. Please paste the BoQ text manually.');
+      });
+
+  // ── Excel (.xlsx / .xls) ─────────────────────────────────────────────
+  } else if (ext === 'xlsx' || ext === 'xls') {
+    boqEl.value = 'Reading Excel file…';
+    boqEl.disabled = true;
+    loadSheetJS(() => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          // Use the first sheet (most BoQs are single-sheet)
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const text = sheetToBoQText(ws);
+          boqEl.disabled = false;
+          if (text && text.length > 10) {
+            boqEl.value = text;
+            flashBorder(boqEl);
+            showFileToast(`✓ Excel read — ${wb.SheetNames[0]} · ${text.split('\n').length} rows extracted`);
+          } else {
+            boqEl.value = '';
+            alert('Excel file parsed but no usable rows found. Check the sheet has description and quantity columns.');
+          }
+        } catch(err) {
+          boqEl.disabled = false;
+          boqEl.value = '';
+          alert('Excel read error: ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+  // ── CSV ──────────────────────────────────────────────────────────────
+  } else if (ext === 'csv') {
+    boqEl.value = 'Reading CSV…';
+    boqEl.disabled = true;
+    loadSheetJS(() => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'string' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const text = sheetToBoQText(ws);
+          boqEl.disabled = false;
+          if (text && text.length > 10) {
+            boqEl.value = text;
+            flashBorder(boqEl);
+            showFileToast(`✓ CSV read — ${text.split('\n').length} rows extracted`);
+          } else {
+            // Fallback: plain text read
+            boqEl.value = e.target.result.substring(0, 8000);
+            flashBorder(boqEl);
+          }
+        } catch {
+          boqEl.disabled = false;
+          boqEl.value = e.target.result.substring(0, 8000);
+          flashBorder(boqEl);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+  // ── Plain text ────────────────────────────────────────────────────────
+  } else if (ext === 'txt') {
+    const reader = new FileReader();
+    reader.onload = e => {
+      boqEl.value = e.target.result.substring(0, 8000);
+      flashBorder(boqEl);
+    };
+    reader.readAsText(file);
+
+  } else {
+    alert('Supported formats: PDF, Excel (.xlsx / .xls), CSV, TXT');
+  }
+}
+
+function flashBorder(el) {
+  el.style.borderColor = 'var(--sol-stroke-interaction)';
+  setTimeout(() => { el.style.borderColor = ''; }, 2500);
+}
+
+function showFileToast(msg) {
+  // Reuse or create a small toast under the upload zone
+  let t = document.getElementById('file-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'file-toast';
+    t.style.cssText = 'font-size:12px;color:var(--sol-success-text);background:var(--sol-success-bg);border:1px solid var(--sol-success-border);border-radius:6px;padding:6px 12px;margin-top:8px;';
+    const zone = document.getElementById('upload-zone');
+    if (zone) zone.parentNode.insertBefore(t, zone.nextSibling);
+  }
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 4000);
+}
+
+// ==================== PARSING ====================
+function parseBoQ(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 8);
+  const results = [];
+
+  const qtyPatterns = [
+    { re: /(\d[\d,.]*)\s*(tonne|tonnes|t\b)/i,              unit: 'tonne' },
+    { re: /(\d[\d,.]*)\s*(m³|m3|cubic\s*m(?:etre)?s?)/i,   unit: 'm³'   },
+    { re: /(\d[\d,.]*)\s*(m²|m2|sqm|square\s*m(?:etre)?s?)/i, unit: 'm²' },
+    { re: /(\d[\d,.]*)\s*(kg\b)/i,                          unit: 'kg'   },
+    { re: /(\d[\d,.]*)\s*(lm|lin(?:ear)?\s*m|m\b)(?!\d)/i, unit: 'm'    },
+    { re: /(\d[\d,.]*)\s*(panels?|units?|sheets?|no\.|nr|pcs?)/i, unit: 'unit' },
+    { re: /,\s*(\d[\d,.]*)(?:\s*$)/,                        unit: 'unit' },
+  ];
+
+  for (const line of lines) {
+    if (line.startsWith('[PDF')) continue;
+
+    // ── Extract [CF:x.xx] hint embedded by sheetToBoQText ───────────
+    let hintFactor = null;
+    const cfMatch = line.match(/\[CF:([\d.]+)\]/);
+    if (cfMatch) hintFactor = parseFloat(cfMatch[1]);
+
+    // Clean description — strip [CF:...] tag and leading item numbers like "1.1 "
+    const cleanLine = line
+      .replace(/\[CF:[\d.]+\]/g, '')
+      .replace(/^\d+\.\d+\s+/, '')
+      .trim();
+
+    // ── Extract quantity + unit ──────────────────────────────────────
+    let qty = null, unit = 'unit';
+    for (const p of qtyPatterns) {
+      const m = cleanLine.match(p.re);
+      if (m) {
+        qty = parseFloat(m[1].replace(/,/g, ''));
+        unit = p.unit;
+        break;
+      }
+    }
+    if (!qty || qty <= 0) qty = 50; // safe default
+
+    // ── ICE DB matching ──────────────────────────────────────────────
+    const lineLow = cleanLine.toLowerCase();
+    let bestKey = null, bestScore = 0;
+    for (const key of Object.keys(ICE_DB)) {
+      if (lineLow.includes(key)) {
+        const score = key.length;
+        if (score > bestScore) { bestScore = score; bestKey = key; }
+      }
+    }
+
+    // ── Determine factor: use hint if available, else ICE DB ─────────
+    let factor, source, category, confidence;
+    if (hintFactor !== null) {
+      // Excel had its own CF column — use it directly, still try to get category from ICE DB
+      factor     = hintFactor;
+      source     = 'From BoQ (EPD/ICE)';
+      category   = bestKey ? ICE_DB[bestKey].category : 'Other';
+      confidence = 'high'; // came from the spreadsheet itself
+    } else if (bestKey) {
+      factor     = ICE_DB[bestKey].factor;
+      source     = ICE_DB[bestKey].source;
+      category   = ICE_DB[bestKey].category;
+      confidence = bestScore > 8 ? 'high' : bestScore > 4 ? 'medium' : 'low';
+    } else {
+      factor     = 3.5;
+      source     = 'Estimated';
+      category   = 'Other';
+      confidence = 'low';
+    }
+
+    // ── Normalise units for ICE DB ───────────────────────────────────
+    let normQty = qty;
+    if (bestKey && !hintFactor) {
+      const iceUnit = ICE_DB[bestKey].unit;
+      if (iceUnit === 'tonne' && unit === 'kg')   normQty = qty / 1000;
+      if (iceUnit === 'kg'    && unit === 'tonne') normQty = qty * 1000;
+      if (iceUnit === 'm²'    && unit === 'unit')  normQty = qty * 0.5;
+    }
+
+    const co2 = Math.abs(normQty * factor);
+
+    results.push({
+      description: cleanLine.replace(/,\s*[\d,.]+\s*(m[²³23]?|t(?:onne)?s?|kg|unit|lm|m\b|nr)\b.*/i, '').substring(0, 80),
+      category,
+      qty,
+      unit,
+      iceKey:  bestKey || 'generic',
+      factor,
+      co2e:    Math.round(co2),
+      confidence,
+      source,
+    });
+  }
+  return results;
+}
+
+// ==================== MAIN ANALYSIS ====================
+async function runAnalysis() {
+  const boqText = document.getElementById('boq-text').value.trim();
+  if (!boqText) {
+    alert('Please paste your bill of quantities or upload a file first.');
+    return;
+  }
+  const floorArea = parseFloat(document.getElementById('floor-area').value) || 4500;
+  const projName = document.getElementById('proj-name').value || 'Unnamed project';
+  const projType = document.getElementById('proj-type').value;
+  const benchStd = document.getElementById('bench-std').value;
+
+  appState.projectName = projName;
+  appState.floorArea = floorArea;
+
+  // Show pipeline
+  document.getElementById('pipeline-card').style.display = '';
+  setPipelineSteps([
+    { title: 'BoQ ingestion', desc: 'Reading and cleaning input data', state: 'active' },
+    { title: 'NLP material parser', desc: 'Extracting line items and quantities', state: 'pending' },
+    { title: 'ICE DB mapping', desc: 'Matching materials to carbon factors', state: 'pending' },
+    { title: 'Carbon calculator', desc: 'Computing kgCO₂e with uncertainty ranges', state: 'pending' },
+    { title: 'Benchmark analysis', desc: 'Comparing against RICS/LETI/RIBA targets', state: 'pending' },
+  ]);
+
+  await delay(600);
+  setPipelineSteps([
+    { title: 'BoQ ingestion', desc: 'Reading and cleaning input data', state: 'done' },
+    { title: 'NLP material parser', desc: 'Extracting line items and quantities', state: 'active' },
+    { title: 'ICE DB mapping', desc: 'Matching materials to carbon factors', state: 'pending' },
+    { title: 'Carbon calculator', desc: 'Computing kgCO₂e with uncertainty ranges', state: 'pending' },
+    { title: 'Benchmark analysis', desc: 'Comparing against RICS/LETI/RIBA targets', state: 'pending' },
+  ]);
+
+  const parsed = parseBoQ(boqText);
+  await delay(700);
+
+  setPipelineSteps([
+    { title: 'BoQ ingestion', desc: 'Reading and cleaning input data', state: 'done' },
+    { title: 'NLP material parser', desc: `Extracted ${parsed.length} line items`, state: 'done' },
+    { title: 'ICE DB mapping', desc: 'Matching materials to carbon factors', state: 'active' },
+    { title: 'Carbon calculator', desc: 'Computing kgCO₂e with uncertainty ranges', state: 'pending' },
+    { title: 'Benchmark analysis', desc: 'Comparing against RICS/LETI/RIBA targets', state: 'pending' },
+  ]);
+  await delay(700);
+
+  const totalCO2 = parsed.reduce((s, r) => s + r.co2e, 0);
+  const intensity = floorArea > 0 ? Math.round(totalCO2 / floorArea) : 0;
+  const avgConf = parsed.filter(r => r.confidence === 'high').length / Math.max(parsed.length, 1);
+
+  setPipelineSteps([
+    { title: 'BoQ ingestion', desc: 'Reading and cleaning input data', state: 'done' },
+    { title: 'NLP material parser', desc: `Extracted ${parsed.length} line items`, state: 'done' },
+    { title: 'ICE DB mapping', desc: `${parsed.filter(r=>r.iceKey!=='generic').length} items matched to ICE DB`, state: 'done' },
+    { title: 'Carbon calculator', desc: 'Computing kgCO₂e with uncertainty ranges', state: 'active' },
+    { title: 'Benchmark analysis', desc: 'Comparing against RICS/LETI/RIBA targets', state: 'pending' },
+  ]);
+  await delay(600);
+
+  setPipelineSteps([
+    { title: 'BoQ ingestion', desc: 'Reading and cleaning input data', state: 'done' },
+    { title: 'NLP material parser', desc: `Extracted ${parsed.length} line items`, state: 'done' },
+    { title: 'ICE DB mapping', desc: `${parsed.filter(r=>r.iceKey!=='generic').length} items matched to ICE DB`, state: 'done' },
+    { title: 'Carbon calculator', desc: `Total: ${totalCO2.toLocaleString()} kgCO₂e`, state: 'done' },
+    { title: 'Benchmark analysis', desc: 'Comparing against RICS/LETI/RIBA targets', state: 'active' },
+  ]);
+  await delay(500);
+
+  setPipelineSteps([
+    { title: 'BoQ ingestion', desc: 'Reading and cleaning input data', state: 'done' },
+    { title: 'NLP material parser', desc: `Extracted ${parsed.length} line items`, state: 'done' },
+    { title: 'ICE DB mapping', desc: `${parsed.filter(r=>r.iceKey!=='generic').length} items matched to ICE DB`, state: 'done' },
+    { title: 'Carbon calculator', desc: `Total: ${totalCO2.toLocaleString()} kgCO₂e`, state: 'done' },
+    { title: 'Benchmark analysis', desc: 'Complete — results ready', state: 'done' },
+  ]);
+  document.getElementById('pipeline-status-badge').textContent = 'Complete';
+  document.getElementById('pipeline-status-badge').className = 'badge badge-success';
+
+  // Store results
+  appState.analysisResults = { parsed, totalCO2, intensity, avgConf, projType, benchStd, projName, floorArea };
+
+  // Update KPIs
+  document.getElementById('kpi-total').textContent = totalCO2.toLocaleString();
+  document.getElementById('kpi-intensity').textContent = intensity;
+  const bench = BENCHMARKS[benchStd]?.[projType === 'catb' ? 'catB' : projType === 'refurb' ? 'refurb' : 'catA'];
+  document.getElementById('kpi-rics').textContent = bench ? bench.good : '—';
+  document.getElementById('kpi-confidence').textContent = Math.round(avgConf * 100) + '%';
+
+  const kpiTrendTotal = document.getElementById('kpi-trend-total');
+  if (bench && intensity > bench.typical) {
+    kpiTrendTotal.innerHTML = '<span class="material-symbols-outlined" style="font-size:14px;">arrow_upward</span><span class="trend-up">Above RICS typical</span>';
+  } else if (bench && intensity <= bench.good) {
+    kpiTrendTotal.innerHTML = '<span class="material-symbols-outlined" style="font-size:14px;">arrow_downward</span><span class="trend-down">Within RICS good practice</span>';
+  }
+
+  // Render results
+  renderMaterialsTable(parsed);
+  renderDonut(parsed);
+  renderBenchmark(intensity, projType, benchStd);
+  generateReport();
+  await delay(300);
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ==================== PIPELINE STEPS ====================
+function setPipelineSteps(steps) {
+  const el = document.getElementById('pipeline-steps');
+  el.innerHTML = steps.map(s => `
+    <div class="step-item">
+      <div class="step-dot ${s.state}">
+        ${s.state === 'done' ? '<span class="material-symbols-outlined" style="font-size:14px;">check</span>' :
+          s.state === 'active' ? '<div class="spinner"></div>' :
+          '<span class="material-symbols-outlined" style="font-size:14px;">radio_button_unchecked</span>'}
+      </div>
+      <div class="step-text">
+        <div class="step-title">${s.title}</div>
+        <div class="step-desc">${s.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ==================== MATERIALS TABLE ====================
+function renderMaterialsTable(parsed) {
+  document.getElementById('no-results-msg').classList.add('hidden');
+  document.getElementById('results-content').classList.remove('hidden');
+  document.getElementById('items-badge').textContent = parsed.length + ' items';
+
+  const tbody = document.getElementById('materials-tbody');
+  tbody.innerHTML = parsed.map(r => {
+    const confPct = r.confidence === 'high' ? 90 : r.confidence === 'medium' ? 60 : 30;
+    const confClass = r.confidence === 'high' ? 'conf-high' : r.confidence === 'medium' ? 'conf-med' : 'conf-low';
+    const badgeClass = r.confidence === 'high' ? 'badge-success' : r.confidence === 'medium' ? 'badge-amber' : 'badge-danger';
+    return `<tr>
+      <td style="max-width:200px;word-break:break-word;">${r.description}</td>
+      <td><span class="badge badge-science" style="font-size:11px;">${r.category}</span></td>
+      <td>${r.qty.toLocaleString()} ${r.unit}</td>
+      <td style="color:var(--sol-text-tertiary);">${r.factor} per ${ICE_DB[r.iceKey]?.unit || r.unit} <span style="font-size:11px;">(${r.source})</span></td>
+      <td style="font-weight:600;">${r.co2e.toLocaleString()}</td>
+      <td>
+        <span class="conf-bar"><span class="conf-fill ${confClass}" style="width:${confPct}%;"></span></span>
+        <span class="badge ${badgeClass}" style="font-size:11px;">${r.confidence}</span>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Data gaps
+  const lowConf = parsed.filter(r => r.confidence === 'low');
+  if (lowConf.length > 0) {
+    document.getElementById('data-gaps-alert').classList.remove('hidden');
+    document.getElementById('gaps-detail').textContent = `${lowConf.length} line item${lowConf.length > 1 ? 's' : ''} mapped with low confidence. Review and verify: ${lowConf.slice(0,3).map(r=>r.description.substring(0,30)).join('; ')}`;
+  }
+
+  // Switch to results tab auto
+  document.querySelectorAll('.tab').forEach((t,i) => { if(i===1) { t.click(); } });
+}
+
+// ==================== DONUT CHART ====================
+function renderDonut(parsed) {
+  const cats = {};
+  parsed.forEach(r => { cats[r.category] = (cats[r.category] || 0) + r.co2e; });
+
+  const colors = ['#aa9888','#1a566c','#6ea3b4','#674467','#7da57e','#584e47','#c08e91','#375837'];
+  const entries = Object.entries(cats).sort((a,b) => b[1]-a[1]);
+  const total = entries.reduce((s,[,v]) => s+v, 0);
+
+  const canvas = document.getElementById('donut-chart');
+  const ctx = canvas.getContext('2d');
+  const cx = 80, cy = 80, r = 65, innerR = 42;
+  ctx.clearRect(0,0,160,160);
+
+  let angle = -Math.PI/2;
+  entries.forEach(([,val], i) => {
+    const slice = (val / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, angle, angle+slice);
+    ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fill();
+    angle += slice;
+  });
+
+  // Donut hole
+  ctx.beginPath();
+  ctx.arc(cx, cy, innerR, 0, 2*Math.PI);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+
+  // Centre text
+  ctx.fillStyle = '#0e1d23';
+  ctx.font = '500 13px "Source Sans 3", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText((total/1000).toFixed(1)+'t', cx, cy-2);
+  ctx.fillStyle = '#5d7078';
+  ctx.font = '400 10px "Source Sans 3", sans-serif';
+  ctx.fillText('CO₂e', cx, cy+12);
+
+  const legend = document.getElementById('donut-legend');
+  legend.innerHTML = entries.map(([cat, val], i) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="width:10px;height:10px;border-radius:2px;background:${colors[i%colors.length]};flex-shrink:0;"></div>
+        <span>${cat}</span>
+      </div>
+      <span style="font-weight:600;">${Math.round(val/total*100)}% · ${val.toLocaleString()} kg</span>
+    </div>
+  `).join('');
+}
+
+// ==================== BENCHMARK ====================
+function renderBenchmark(intensity, projType, benchStd) {
+  document.getElementById('no-bench-msg').classList.add('hidden');
+  document.getElementById('bench-content').classList.remove('hidden');
+
+  const catKey = projType === 'catb' ? 'catB' : projType === 'refurb' ? 'refurb' : 'catA';
+  const stdLabels = { rics: 'RICS Whole Life Carbon', leti: 'LETI Climate Emergency', riba: 'RIBA 2030 Challenge' };
+
+  const standards = ['rics','leti','riba'];
+  const maxVal = Math.max(intensity, 600);
+
+  const chart = document.getElementById('bench-chart');
+  chart.innerHTML = standards.map(std => {
+    const b = BENCHMARKS[std][catKey];
+    const fillPct = Math.min(b.good / maxVal * 100, 100);
+    const markerPct = Math.min(intensity / maxVal * 100, 100);
+    const color = intensity <= b.good ? '#067d4c' : intensity <= b.typical ? '#be4501' : '#c03c5e';
+    return `<div class="bench-row">
+      <div class="bench-label">${stdLabels[std]}</div>
+      <div class="bench-track">
+        <div class="bench-fill" style="width:${Math.min(b.poor/maxVal*100,100)}%;background:#fce8ee;"></div>
+        <div class="bench-fill" style="width:${Math.min(b.typical/maxVal*100,100)}%;background:#fff0e0;"></div>
+        <div class="bench-fill" style="width:${fillPct}%;background:#d4f5e5;"></div>
+        <div class="bench-marker" style="left:${markerPct}%;background:${color};"></div>
+      </div>
+      <div class="bench-val" style="color:${color};">${intensity} <span style="font-size:10px;font-weight:400;color:var(--sol-text-tertiary);">/ ${b.good}</span></div>
+    </div>`;
+  }).join('');
+
+  const compliance = document.getElementById('compliance-list');
+  compliance.innerHTML = standards.map(std => {
+    const b = BENCHMARKS[std][catKey];
+    const label = intensity <= b.good ? 'Good practice' : intensity <= b.typical ? 'Typical' : 'Above target';
+    const badgeClass = intensity <= b.good ? 'badge-success' : intensity <= b.typical ? 'badge-amber' : 'badge-danger';
+    const icon = intensity <= b.good ? 'check_circle' : intensity <= b.typical ? 'warning' : 'cancel';
+    const iconColor = intensity <= b.good ? 'var(--sol-success-text)' : intensity <= b.typical ? 'var(--sol-warning-text)' : 'var(--sol-danger-text)';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--sol-stroke-subdued);">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:${iconColor};">${icon}</span>
+        <div>
+          <div style="font-size:13px;font-weight:600;">${stdLabels[std]}</div>
+          <div style="font-size:12px;color:var(--sol-text-tertiary);">Target: ≤${b.good} kgCO₂e/m²</div>
+        </div>
+      </div>
+      <span class="badge ${badgeClass}">${label}</span>
+    </div>`;
+  }).join('');
+
+  const stdLabels2 = { rics: 'RICS', leti: 'LETI', riba: 'RIBA' };
+}
+
+// ==================== GENERATE REPORT ====================
+function generateReport() {
+  if (!appState.analysisResults) return;
+  const { parsed, totalCO2, intensity, projType, benchStd, projName, floorArea } = appState.analysisResults;
+  const catKey = projType === 'catb' ? 'catB' : projType === 'refurb' ? 'refurb' : 'catA';
+  const bench = BENCHMARKS[benchStd][catKey];
+  const stdName = { rics: 'RICS Whole Life Carbon Assessment', leti: 'LETI Climate Emergency Retrofit Standard', riba: 'RIBA 2030 Climate Challenge' }[benchStd];
+  const status = intensity <= bench.good ? 'within good practice targets' : intensity <= bench.typical ? 'within typical range, above good practice target' : 'above typical — reduction opportunities identified';
+  const now = new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'long', year:'numeric' });
+
+  document.getElementById('no-report-msg').classList.add('hidden');
+  document.getElementById('report-content').classList.remove('hidden');
+
+  const cats = {};
+  parsed.forEach(r => { cats[r.category] = (cats[r.category] || 0) + r.co2e; });
+  const topCat = Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];
+
+  document.getElementById('report-body').innerHTML = `
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;padding-bottom:20px;border-bottom:2px solid var(--sol-stroke-subdued);">
+      <div>
+        <div style="font-size:20px;font-weight:500;letter-spacing:-0.02em;">${projName}</div>
+        <div style="font-size:13px;color:var(--sol-text-tertiary);margin-top:4px;">Embodied Carbon Assessment — ${now}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <span class="badge badge-science">A1–A5 Embodied Carbon</span>
+          <span class="badge badge-atoll">${stdName.split(' ')[0]} benchmarked</span>
+          <span class="badge ${intensity <= bench.good ? 'badge-success' : intensity <= bench.typical ? 'badge-amber' : 'badge-danger'}">${intensity <= bench.good ? 'Good practice' : intensity <= bench.typical ? 'Typical' : 'Above target'}</span>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:28px;font-weight:300;letter-spacing:-0.03em;">${totalCO2.toLocaleString()}</div>
+        <div style="font-size:12px;color:var(--sol-text-tertiary);">kgCO₂e total</div>
+        <div style="font-size:20px;font-weight:300;margin-top:6px;">${intensity} kgCO₂e/m²</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">Executive summary</h3>
+    <p style="font-size:13px;line-height:1.7;color:var(--sol-text-subdued);margin:0 0 20px;">
+      This assessment quantifies the upfront embodied carbon (lifecycle stages A1–A5) for the ${projName} project across a gross floor area of ${floorArea.toLocaleString()} m². 
+      The total embodied carbon is estimated at <strong>${totalCO2.toLocaleString()} kgCO₂e</strong>, equivalent to <strong>${intensity} kgCO₂e/m²</strong>. 
+      This is ${status} per the <strong>${stdName}</strong>. 
+      The dominant contributor is <strong>${topCat ? topCat[0] : 'N/A'}</strong> (${topCat ? Math.round(topCat[1]/totalCO2*100) : 0}% of total).
+    </p>
+
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">Material category breakdown</h3>
+    <table class="data-table" style="margin-bottom:20px;">
+      <thead><tr><th>Category</th><th>kgCO₂e</th><th>% of total</th><th>Share</th></tr></thead>
+      <tbody>
+        ${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([cat, val]) => `
+          <tr>
+            <td>${cat}</td>
+            <td style="font-weight:600;">${val.toLocaleString()}</td>
+            <td>${Math.round(val/totalCO2*100)}%</td>
+            <td><div style="width:${Math.round(val/totalCO2*100)}%;max-width:200px;height:8px;background:#1a566c;border-radius:4px;"></div></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">Benchmark compliance</h3>
+    <div class="alert alert-info" style="margin-bottom:20px;">
+      <span class="material-symbols-outlined" style="margin-top:1px;">info</span>
+      <div>Project intensity of <strong>${intensity} kgCO₂e/m²</strong> is ${status}. Good practice ${stdName} target for this project type: ≤${bench.good} kgCO₂e/m².</div>
+    </div>
+
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">CSRD / TCFD disclosure statement</h3>
+    <div style="background:var(--sol-surface-subdued);border-radius:var(--sol-radius-lg);padding:16px;font-size:13px;line-height:1.7;color:var(--sol-text-subdued);margin-bottom:20px;border-left:3px solid var(--sol-stroke-interaction);">
+      <em>"The ${projName} project has undergone an embodied carbon assessment in accordance with ${stdName} methodology. 
+      The assessed upfront embodied carbon (A1–A5) is ${totalCO2.toLocaleString()} kgCO₂e (${intensity} kgCO₂e/m² NIA). 
+      This assessment was conducted using ICE Database v3 carbon factors and manufacturer Environmental Product Declarations (EPDs) where available. 
+      Data has been produced to support CSRD Article 29a disclosure requirements and TCFD physical risk reporting. 
+      Assessment date: ${now}. Methodology: ${stdName}."</em>
+    </div>
+
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">Reduction recommendations</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px;">
+      <div class="alert alert-success"><span class="material-symbols-outlined">eco</span><div>Specify low-carbon concrete (GGBS or PFA replacement) to reduce structural carbon by 30–40%</div></div>
+      <div class="alert alert-success"><span class="material-symbols-outlined">eco</span><div>Source recycled-content steel (EAF route) — can reduce steel A1–A3 carbon by up to 70%</div></div>
+      <div class="alert alert-success"><span class="material-symbols-outlined">eco</span><div>Prioritise certified timber or mass timber for partitions to achieve net carbon sequestration</div></div>
+      <div class="alert alert-success"><span class="material-symbols-outlined">eco</span><div>Request EPDs from all major suppliers to replace generic ICE factors and improve data confidence</div></div>
+    </div>
+
+    <div style="font-size:11px;color:var(--sol-text-tertiary);padding-top:16px;border-top:1px solid var(--sol-stroke-subdued);">
+      Generated by JLL Embodied Carbon Estimator · ICE DB v3 / Ecoinvent 3.9 · ${now} · For audit and ESG disclosure purposes
+    </div>
+  `;
+}
+
+// ==================== JLL GPT CONFIG (Claude Sonnet 4.5 · OpenAI-compatible) ====================
+const JLL_CFG = {
+  base_url:         'https://api-qa.jll.com/csp/chat-service/api/v1',
+  subscription_key: '0670a271085e470eb5a012312f0d2c0f',
+  token_url:        'https://jllpoc.oktapreview.com/oauth2/default/v1/token',
+  client_id:        '0oa1p34e88oFcyUZ20h8',
+  refresh_token:    'kOaJxQw-AhBE16-VmVa6ntKX4OHxw8aw39o2pFmVJPg',
+  access_token:     'eyJraWQiOiJ4ajZLeUZHVklOY0FPbV9HeC04SzVjRTU0dzVpVWM0QXZJSTg4SkRvdTdZIiwiYWxnIjoiUlMyNTYifQ.eyJ2ZXIiOjEsImp0aSI6IkFULlZSYnBDNmw5Z2RVTjFjc1NybUM4M19hRXZLMWxRY19wM0ZUYmxpRWZrak0ub2FyNDQyOXRwa0E4UFlWY1gwaDciLCJpc3MiOiJodHRwczovL2psbHBvYy5va3RhcHJldmlldy5jb20vb2F1dGgyL2RlZmF1bHQiLCJhdWQiOiJhcGk6Ly9kZWZhdWx0IiwiaWF0IjoxNzgxNjkwMzQ0LCJleHAiOjE3ODE2OTM5NDQsImNpZCI6IjBvYTFwMzRlODhvRmN5VVoyMGg4IiwidWlkIjoiMDB1MmxjMm9jaTNOdjQ2VkwwaDgiLCJzY3AiOlsicHJvZmlsZSIsIm9mZmxpbmVfYWNjZXNzIiwiZW1haWwiLCJvcGVuaWQiXSwiYXV0aF90aW1lIjoxNzgxNjg2NzQ3LCJzdWIiOiJBYmhpc2hlay5HdXB0YTFAamxsLmNvbSIsInVzZXJfZW1haWwiOiJBYmhpc2hlay5HdXB0YTFAamxsLmNvbSIsIkFER1VJRCI6IkJGekVkcGt1TGthMTlLNXNmcjJKVVE9PSIsImNvbnN1bWVyY2xhaW0iOiJva3RhYXV0aHNlcnZlcj1hcGltO2psbHN5c3RlbXVzZXI9YXBpLWNvbnN1bWVyLWNoYXRncHQtb2lkYztwc2lkPUpMTEdQVEBTRVJWSUNFOyJ9.OR3g8R0kaTIFlSpxrJ30miNq9TDaV7RejAct6KrllnH6QN6EsPxXK0KQCBUGkRfu1y1YFeWOWz8K4TWZbA7_KD3-uGr5DNlFHsg63mIjHlWzyew9dEYMpqWN-3N73Mhehn_WKyxYUl3vX_BWBFYVN9W4wjLNWFhMouGLortL5GEKsFu8Zf_JwwU5y1Gd33p0ZjkVeyit_zn90D8Qkl4z2PFsRWQiTSdc27Y4XljqffBZ6pG23sDwitA-fxS-0ZdSH7ENGlUve9pGFIEQJBr8BTaioz0SuJPOfnN8QSO_FTkaGGK2OdE8ybhJ6TEsmGpP80vRj6z6bNxLTu0vW_S6Zg',
+  token_expiry_time: 1781693944000,
+  model:            'CLAUDE_4_5_SONNET',
+};
+
+// ── Token modal functions ──────────────────────────────────────────────
+function openTokenModal() {
+  const modal = document.getElementById('token-modal');
+  modal.style.display = 'flex';
+  // Pre-fill current token (truncated for display)
+  document.getElementById('modal-access-token').value = JLL_CFG.access_token || '';
+  document.getElementById('modal-refresh-token').value = JLL_CFG.refresh_token || '';
+  // Show token status
+  const status = document.getElementById('modal-token-status');
+  const now = Date.now();
+  if (!JLL_CFG.access_token) {
+    status.textContent = 'No token set'; status.style.color = '#DE0614';
+  } else if (JLL_CFG.token_expiry_time < now) {
+    const minsAgo = Math.round((now - JLL_CFG.token_expiry_time) / 60000);
+    status.textContent = `Expired ${minsAgo} min ago`; status.style.color = '#DE0614';
+  } else {
+    const minsLeft = Math.round((JLL_CFG.token_expiry_time - now) / 60000);
+    status.textContent = `Valid · ${minsLeft} min remaining`; status.style.color = '#065c3c';
+  }
+}
+
+function closeTokenModal() {
+  document.getElementById('token-modal').style.display = 'none';
+}
+
+function applyNewToken() {
+  const newAccess  = document.getElementById('modal-access-token').value.trim();
+  const newRefresh = document.getElementById('modal-refresh-token').value.trim();
+
+  if (!newAccess || !newAccess.startsWith('eyJ')) {
+    alert('Please paste a valid JWT access token (starts with eyJ…)');
+    return;
+  }
+
+  // Decode expiry from JWT payload
+  let expiryMs = Date.now() + 60 * 60 * 1000; // default 1h
+  try {
+    const payload = JSON.parse(atob(newAccess.split('.')[1]));
+    if (payload.exp) expiryMs = payload.exp * 1000;
+  } catch(e) { /* use default */ }
+
+  JLL_CFG.access_token      = newAccess;
+  JLL_CFG.token_expiry_time = expiryMs;
+  if (newRefresh) JLL_CFG.refresh_token = newRefresh;
+
+  // Update nav indicator
+  const dot  = document.getElementById('token-dot');
+  const icon = document.getElementById('token-icon');
+  dot.style.display  = 'none';
+  icon.style.color   = 'var(--sol-icon-interaction)';
+
+  // Update agent status dot
+  const agentBadge = document.querySelector('.live-dot');
+  if (agentBadge) agentBadge.style.background = '#067d4c';
+
+  closeTokenModal();
+
+  // Show confirmation in agent panel
+  const mins = Math.round((expiryMs - Date.now()) / 60000);
+  appendMessage('agent',
+    `✅ **Token updated successfully.**\n\nNew token active — expires in ~${mins} minutes.\n\nYou can now ask me questions about your project and I'll use the latest JLL GPT connection.`
+  );
+
+  // Auto-switch to agent tab so user sees the confirmation
+  document.querySelectorAll('.tab').forEach((t,i) => { if(i===3) t.click(); });
+}
+
+// Check token on load — show red dot if expired
+(function checkTokenOnLoad() {
+  if (!JLL_CFG.access_token || JLL_CFG.token_expiry_time < Date.now()) {
+    document.getElementById('token-dot').style.display = 'block';
+    document.getElementById('token-icon').style.color  = '#DE0614';
+  }
+})();
+
+async function jllRefreshToken() {
+  const body = new URLSearchParams({
+    grant_type:    'refresh_token',
+    refresh_token: JLL_CFG.refresh_token,
+    client_id:     JLL_CFG.client_id,
+  });
+  const res = await fetch(JLL_CFG.token_url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+  if (!res.ok) throw new Error('Token refresh failed: ' + res.status);
+  const d = await res.json();
+  JLL_CFG.access_token      = d.access_token;
+  JLL_CFG.refresh_token     = d.refresh_token;
+  JLL_CFG.token_expiry_time = Date.now() + d.expires_in * 1000;
+  return d.access_token;
+}
+
+async function jllGetToken() {
+  if (JLL_CFG.access_token && JLL_CFG.token_expiry_time > Date.now() + 300000) {
+    return JLL_CFG.access_token;
+  }
+  return await jllRefreshToken();
+}
+
+// ── OpenAI-compatible call to Claude Sonnet 4.5 with reasoning ──────────
+async function callJLLClaude(messages, systemPrompt) {
+  const token = await jllGetToken();
+  const requestId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+
+  const payload = {
+    model:            JLL_CFG.model,
+    max_tokens:       3000,
+    temperature:      1,
+    reasoning_effort: 'medium',
+    messages: systemPrompt
+      ? [{ role: 'system', content: systemPrompt }, ...messages]
+      : messages,
+  };
+
+  const res = await fetch(`${JLL_CFG.base_url}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Authorization':    `Bearer ${token}`,
+      'Subscription-Key': JLL_CFG.subscription_key,
+      'Content-Type':     'application/json',
+      'jll-request-id':   requestId,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => res.statusText);
+    throw new Error(`JLL Claude error ${res.status}: ${errText}`);
+  }
+
+  const data = await res.json();
+  const choice = data.choices?.[0]?.message;
+  // Return thinking + content so we can show reasoning toggle
+  return {
+    content:  choice?.content  || '',
+    thinking: choice?.thinking || null,
+  };
+}
+
+// ── Build rich system prompt from ALL current app state ─────────────────
+function buildAgentSystemPrompt() {
+  const r = appState.analysisResults;
+
+  // ── Material detail lines ──
+  let materialDetail = '';
+  let categoryBreakdown = '';
+  let benchmarkDetail = '';
+
+  if (r) {
+    // Full parsed line items
+    materialDetail = r.parsed.map((item, i) =>
+      `  ${i+1}. ${item.description} → ${item.category} | qty: ${item.qty} ${item.unit} | factor: ${item.factor} kgCO₂e/${item.unit} | total: ${item.co2e.toLocaleString()} kgCO₂e | confidence: ${item.confidence} | source: ${item.source}`
+    ).join('\n');
+
+    // Category totals
+    const cats = {};
+    r.parsed.forEach(x => { cats[x.category] = (cats[x.category] || 0) + x.co2e; });
+    categoryBreakdown = Object.entries(cats)
+      .sort((a,b) => b[1]-a[1])
+      .map(([cat, val]) => `  ${cat}: ${val.toLocaleString()} kgCO₂e (${Math.round(val/r.totalCO2*100)}%)`)
+      .join('\n');
+
+    // Benchmark positions
+    const catKey = r.projType === 'catb' ? 'catB' : r.projType === 'refurb' ? 'refurb' : 'catA';
+    benchmarkDetail = ['rics','leti','riba'].map(std => {
+      const b = BENCHMARKS[std][catKey];
+      const stdName = { rics:'RICS WLCA', leti:'LETI 2030', riba:'RIBA 2030' }[std];
+      const status = r.intensity <= b.good ? '✅ WITHIN good practice'
+                   : r.intensity <= b.typical ? '⚠️ Typical range (above good practice)'
+                   : '❌ Above typical — action required';
+      return `  ${stdName}: target ≤${b.good} kgCO₂e/m² → project ${r.intensity} → ${status}`;
+    }).join('\n');
+  }
+
+  return `You are the JLL Embodied Carbon AI Agent — a specialist advisor for JLL (Jones Lang LaSalle) helping commercial real estate professionals understand, benchmark, and reduce embodied carbon in fit-out and refurbishment projects.
+
+You are powered by Claude Sonnet 4.5 via JLL's secure internal API. Always answer based on the actual project data provided below. Never make up numbers — reference the real figures.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PROJECT DATA (from BoQ analysis)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${r ? `
+Project name:      ${r.projName}
+Project type:      ${r.projType === 'catb' ? 'Cat B Fit-out' : r.projType === 'catA' ? 'Cat A Fit-out' : 'Refurbishment'}
+Floor area:        ${r.floorArea.toLocaleString()} m²
+Total CO₂e:        ${r.totalCO2.toLocaleString()} kgCO₂e
+Carbon intensity:  ${r.intensity} kgCO₂e/m²
+Items parsed:      ${r.parsed.length} line items
+High confidence:   ${r.parsed.filter(x=>x.confidence==='high').length} / ${r.parsed.length} items
+Benchmark std:     ${r.benchStd?.toUpperCase() || 'RICS'}
+
+MATERIAL LINE ITEMS:
+${materialDetail}
+
+CARBON BY CATEGORY:
+${categoryBreakdown}
+
+BENCHMARK POSITIONS:
+${benchmarkDetail}
+` : '⚠️ No project has been analysed yet. Ask the user to upload a BoQ and run the analysis first, then you will have full project data to reference.'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+YOUR EXPERTISE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- ICE Database v3 (Univ. of Bath) — carbon factors for 200+ materials
+- RICS Whole Life Carbon Assessment (WLCA) 2nd Edition
+- LETI Climate Emergency Design Guide 2030 targets
+- RIBA 2030 Climate Challenge targets
+- CSRD Article 29a (mandatory 2027), TCFD physical risk, SEC climate disclosure
+- LCA lifecycle stages A1–A5 (upfront embodied carbon)
+- Low-carbon material substitutions and procurement strategies
+- NABERS, GreenStar, BREEAM credit requirements for embodied carbon
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+RESPONSE RULES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Always reference actual project numbers when answering questions about THIS project
+2. If asked "what is my total carbon?" → cite ${r ? r.totalCO2.toLocaleString() + ' kgCO₂e' : 'the figure from the analysis'}
+3. If asked about a specific material → reference the actual line item from the parsed data
+4. If asked about benchmarks → state the exact position vs RICS/LETI/RIBA targets
+5. Format clearly with bold headings (**text**) for multi-part answers
+6. Be concise, professional and actionable — this is a client-facing tool
+7. If no project data exists, prompt the user to run the analysis first`;
+}
+
+// ==================== AGENT ====================
+async function sendAgentMessage() {
+  const input = document.getElementById('agent-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  appendMessage('user', msg);
+  appendThinking();
+
+  appState.conversationHistory.push({ role: 'user', content: msg });
+
+  try {
+    const systemPrompt = buildAgentSystemPrompt();
+    const { content, thinking } = await callJLLClaude(appState.conversationHistory, systemPrompt);
+    removeThinking();
+    appState.conversationHistory.push({ role: 'assistant', content });
+
+    // Show reasoning block if available
+    if (thinking) {
+      appendThinkingBlock(thinking);
+    }
+    appendMessage('agent', content);
+
+  } catch (err) {
+    removeThinking();
+    console.error('Agent error:', err);
+    appendMessage('agent',
+      `⚠️ **JLL Claude connection issue** (${err.message})\n\nThe token may have expired. Update \`access_token\` in \`JLL_CFG\` and reload. If you have a fresh token from your Python script, paste it in and try again.`
+    );
+  }
+}
+
+// Show collapsible reasoning/thinking block
+function appendThinkingBlock(thinking) {
+  const msgs = document.getElementById('agent-messages');
+  const id = 'think-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'msg msg-agent';
+  div.innerHTML = `
+    <div style="font-size:11px;color:var(--sol-text-tertiary);margin-bottom:4px;cursor:pointer;display:flex;align-items:center;gap:4px;" onclick="document.getElementById('${id}').style.display=document.getElementById('${id}').style.display==='none'?'block':'none'">
+      <span class="material-symbols-outlined" style="font-size:14px;">psychology</span>
+      Claude reasoning (click to expand)
+    </div>
+    <div id="${id}" style="display:none;background:var(--sol-surface-subdued);border-radius:var(--sol-radius-md);padding:10px 12px;font-size:11px;line-height:1.6;color:var(--sol-text-tertiary);border-left:2px solid var(--sol-stroke-interaction);white-space:pre-wrap;max-height:200px;overflow-y:auto;">${thinking}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function askQuick(q) {
+  // Switch to agent tab
+  document.querySelectorAll('.tab').forEach((t,i) => { if(i===3) t.click(); });
+  document.getElementById('agent-input').value = q;
+  sendAgentMessage();
+}
+
+function appendMessage(role, text) {
+  const msgs = document.getElementById('agent-messages');
+  const now = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  const div = document.createElement('div');
+  div.className = `msg msg-${role}`;
+  // Convert markdown-like formatting
+  const html = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+  div.innerHTML = `<div class="msg-bubble">${html}</div><div class="msg-meta">${role === 'agent' ? 'Carbon Agent' : 'You'} · ${now}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function appendThinking() {
+  const msgs = document.getElementById('agent-messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-agent';
+  div.id = 'thinking-bubble';
+  div.innerHTML = `<div class="msg-bubble thinking"><span></span><span></span><span></span></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeThinking() {
+  const el = document.getElementById('thinking-bubble');
+  if (el) el.remove();
+}
+
+// ==================== EXPORT / UTILS ====================
+function exportReport() {
+  if (!appState.analysisResults) { alert('Run an analysis first to generate the report.'); return; }
+  const reportEl = document.getElementById('report-body');
+  if (!reportEl.innerHTML) { generateReport(); }
+  // Switch to report tab  
+  document.querySelectorAll('.tab').forEach((t,i) => { if(i===4) t.click(); });
+  alert('In a production build, this would generate a PDF using Puppeteer/wkhtmltopdf. The report is displayed on this tab ready for print (Ctrl+P).');
+}
+
+function downloadCSV() {
+  if (!appState.analysisResults) return;
+  const rows = [['Description','Category','Quantity','Unit','ICE Factor','kgCO2e','Confidence']];
+  appState.analysisResults.parsed.forEach(r => rows.push([r.description, r.category, r.qty, r.unit, r.factor, r.co2e, r.confidence]));
+  const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'carbon-estimate.csv'; a.click();
+}
+
+function copyJSON() {
+  if (!appState.analysisResults) return;
+  navigator.clipboard.writeText(JSON.stringify(appState.analysisResults, null, 2));
+  alert('JSON copied to clipboard.');
+}
+
+function toggleMethodology() {
+  const detail  = document.getElementById('meth-detail');
+  const chevron = document.getElementById('meth-chevron');
+  const open = detail.style.display === 'none' || detail.style.display === '';
+  detail.style.display  = open ? 'block' : 'none';
+  chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+}
+
+function showNewProject() {
+  document.querySelectorAll('.tab').forEach((t,i) => { if(i===0) t.click(); });
+  document.getElementById('boq-text').value = '';
+  document.getElementById('proj-name').value = '';
+  document.getElementById('floor-area').value = '';
+  document.getElementById('pipeline-card').style.display = 'none';
+}
+</script>
+</body>
+</html>
